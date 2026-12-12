@@ -1,0 +1,340 @@
+/* Multimillionaire Journey Final: interactive study guide.
+   Parts 1-6 vocabulary, Part 7 formulas, Part 8 concept practice (matches the 20 multiple-choice
+   questions on the final), Part 9 calculation practice (matches the 12 calculation questions),
+   Part 10 budget plan. Students can check every answer; calculation checks show the full work. */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (x, d) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const money = (x) => (x < 0 ? "−$" : "$") + fmt(Math.abs(x), 2);
+  const money0 = (x) => (x < 0 ? "−$" : "$") + fmt(Math.abs(x), 0);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const KEY = "qls-study-guide";
+  let S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
+  S.a = S.a || {}; S.ok = S.ok || {}; S.seed = S.seed || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+
+  // ---------- Parts 1-5: matching ----------
+  const MATCH = [
+    { id: "p1", title: "Part 1: Paychecks and budgets", rows: [
+      ["Gross pay", "B"], ["Net pay (take-home pay)", "E"], ["Budget", "G"], ["50/30/20 rule", "C"], ["Needs", "A"], ["Wants", "F"], ["Student loan", "H"], ["Principal", "D"]],
+      defs: { A: "Expenses you must pay to live and work, like rent, food, transportation and health care", B: "Your total pay before any taxes or deductions come out", C: "A plan that splits take-home pay: 50% needs, 30% wants, 20% savings and debt", D: "The amount of money borrowed or invested, before any interest", E: "The pay left after taxes and deductions (like health insurance); the money you build a budget with", F: "Extras you could live without, like streaming services and eating out", G: "A plan that gives every dollar of your income a job", H: "Money borrowed to pay for school that you pay back with interest" } },
+    { id: "p2", title: "Part 2: Taxes", rows: [
+      ["Payroll (FICA) taxes", "C"], ["Progressive tax", "E"], ["Tax bracket", "G"], ["Marginal tax rate", "A"], ["Standard deduction", "F"], ["Itemized deductions", "D"], ["Sales tax", "B"]],
+      defs: { A: "The tax rate on the next dollar you earn, in your highest bracket", B: "A tax added to the price of things you buy", C: "The 7.65% taken from each paycheck: 6.2% Social Security plus 1.45% Medicare", D: "Listing your actual deductible expenses one by one", E: "A tax where people with higher incomes pay a higher percent", F: "A set amount you can subtract from your income before tax, with no receipts needed", G: "A range of income that is taxed at one rate" } },
+    { id: "p3", title: "Part 3: Loans, credit and interest", rows: [
+      ["Interest", "G"], ["Interest rate", "D"], ["Simple interest", "C"], ["Compound interest", "F"], ["APR (annual percentage rate)", "A"], ["Secured loan", "H"], ["Collateral", "B"], ["Term (of a loan)", "E"]],
+      defs: { A: "The yearly cost of a loan, including the interest rate plus fees", B: "Something of value, like a car, that backs a loan", C: "Interest charged only on the principal: I = Prt", D: "Interest written as a percent of the principal per year", E: "How long you have to pay a loan back", F: "Interest earned on the principal and on earlier interest (\"interest on interest\")", G: "The cost of borrowing money, or the money you earn for saving or investing", H: "A loan backed by collateral that the lender can take if you don't pay" } },
+    { id: "p4", title: "Part 4: Statistics and data", rows: [
+      ["Quantitative variable", "G"], ["Categorical variable", "D"], ["Mean", "B"], ["Standard deviation", "J"], ["Normal distribution", "F"], ["z-score", "I"], ["p-value", "C"], ["Correlation (r)", "H"], ["Slope", "E"], ["Residual", "A"], ["normalcdf", "K"]],
+      defs: { A: "The actual value minus the predicted value", B: "The average: add up the values and divide by how many there are", C: "The chance of getting a result at least this extreme by luck alone", D: "A variable that sorts items into groups, like job title or department", E: "In ŷ = a + bx, the predicted change in y for each 1-unit increase in x", F: "A symmetric, bell-shaped distribution that follows the 68–95–99.7 rule", G: "A variable that is a number where finding an average makes sense", H: "A number from −1 to 1 that shows the strength and direction of a linear relationship", I: "How many standard deviations a value is above or below the mean", J: "How far the values typically are from the mean", K: "The calculator command that finds the area (the share of values) between a lower and upper bound in a Normal distribution" } },
+    { id: "p5", title: "Part 5: Investing, retirement and benefits", rows: [
+      ["Saving", "E"], ["Investing", "I"], ["Inflation", "B"], ["Growth factor", "G"], ["Exponential growth", "K"], ["Stock", "C"], ["Index fund (like an S&P 500 fund)", "L"], ["Diversification", "H"], ["Expense ratio (fund fee)", "J"], ["ROI (return on investment)", "F"], ["401(k)", "A"], ["Future value", "D"], ["Health insurance premium", "M"], ["Union contract", "N"]],
+      defs: { A: "A retirement account offered through your job, often with an employer match", B: "Prices rising over time, so each dollar buys less", C: "A small piece of ownership in one company", D: "What money or regular deposits will be worth later, after compound growth", E: "Keeping money safe and easy to reach, like in a savings account, with little growth", F: "Your gain or loss as a percent of what you paid", G: "The number you multiply by each period in exponential growth (1 + the rate)", H: "Spreading money across many investments to lower risk", I: "Buying things like stocks that can grow more over time but carry risk", J: "The yearly fee a fund charges, as a percent of your money", K: "Growth by the same percent each period, so it speeds up over time", L: "A low-cost fund that owns stocks in many companies, like the 500 large companies in the S&P 500", M: "The amount taken out of each paycheck to pay for your health insurance plan", N: "A written agreement between workers and an employer that sets pay, raises and benefits" } },
+  ];
+
+  // ---------- Part 6: fill in the blank ----------
+  const BANK = ["take-home pay", "marginal tax rate", "standard deduction", "collateral", "inflation", "compound interest", "residual", "z-score", "index fund", "diversification"];
+  const BLANKS = [
+    ["Build your budget with your ____, not your gross pay.", "take-home pay"],
+    ["A raise never lowers your total pay, because your ____ applies only to the dollars in your highest tax bracket.", "marginal tax rate"],
+    ["If your itemized deductions add up to less than the ____, take it instead of itemizing.", "standard deduction"],
+    ["If you stop paying your car loan, the lender can take the car, because the car is the ____ for the loan.", "collateral"],
+    ["Because of ____, money in a savings account earning 1% loses buying power when prices rise 2% a year.", "inflation"],
+    ["____ helps your 401(k) grow but makes credit card debt worse, because interest is added on top of interest.", "compound interest"],
+    ["A coworker earns $3,000 more than the regression line predicts, so the ____ is +$3,000.", "residual"],
+    ["A test score 2 standard deviations above the mean has a ____ of 2.", "z-score"],
+    ["Warren Buffett recommended that most people buy a low-cost S&P 500 ____.", "index fund"],
+    ["Owning many companies instead of one stock is called ____, and it lowers your risk.", "diversification"],
+  ];
+
+  // ---------- Part 8: concept practice (same order as the final) ----------
+  const MC = [
+    ["Your pay stub shows two amounts. Which one should you use to make a budget?", ["Gross pay", "Net (take-home) pay", "Your hourly wage", "Your yearly salary"], 1, "Net (take-home) pay is what's left after taxes and deductions like health insurance: the money you actually have to spend, save and invest."],
+    ["In a 50/30/20 budget, which expense is a need?", ["Concert tickets", "New sneakers", "Your share of the rent", "A streaming subscription"], 2, "Rent is a need. The others are wants (the 30%)."],
+    ["In the federal income tax, people with higher incomes pay a higher percent of their income. What kind of tax is this?", ["Flat tax", "Sales tax", "Progressive tax", "Payroll tax"], 2, "A tax where higher incomes pay a higher percent is progressive."],
+    ["A coworker turns down a raise because it would “put him in a higher tax bracket.” Which statement is true?", ["All of his income would be taxed at the higher rate", "Only the dollars above the bracket line are taxed at the higher rate, so he would still take home more", "A raise can lower your take-home pay", "Tax brackets only apply to sales tax"], 1, "Only the dollars in the higher bracket are taxed at the higher rate, so a raise always means more take-home pay."],
+    ["Your itemized deductions add up to $11,200. The standard deduction for a single filer is $16,100. What should you do?", ["Itemize", "Take both deductions", "Take the standard deduction", "Take neither"], 2, "$16,100 is bigger than $11,200, so the standard deduction lowers your taxes more. You can only take one."],
+    ["What are the three basic parts of a loan?", ["Principal, interest rate and term", "Principal, credit score and down payment", "Lender, borrower and bank", "APR, fees and insurance"], 0, "Every loan has a principal (amount borrowed), an interest rate and a term (how long)."],
+    ["Why is a secured loan, like a car loan, less risky for the lender?", ["Secured loans have no interest", "The borrower must have perfect credit", "The government pays it back", "The lender can take the collateral if you don't pay"], 3, "The collateral (the car) backs the loan."],
+    ["A dealer offers a 5.9% interest rate, but the paperwork shows a 6.4% APR. Why is the APR higher?", ["The APR includes fees as well as interest", "The APR is a mistake", "The APR is a monthly rate", "APR is only for credit cards"], 0, "APR adds the loan's fees to the interest rate, so it shows the true yearly cost."],
+    ["When do you want compound interest?", ["When you carry a credit card balance", "When you save and invest", "When you take out a car loan", "Never"], 1, "Compound interest works for you when you save and invest, and against you when you borrow."],
+    ["You're comparing job offers in a spreadsheet. Which column is a quantitative variable?", ["Office zip code", "Company name", "Starting salary", "Job title"], 2, "Starting salary is a number where an average makes sense. Zip codes, company names and job titles are labels."],
+    ["An online “crypto expert” predicted the market correctly on 7 of 10 days. A simulation of someone just guessing gives a p-value of about 0.24. What should you conclude?", ["He can definitely predict the market", "He is definitely guessing", "Someone guessing could easily do this well, so there is no convincing evidence he has a skill", "The p-value proves he cheated"], 2, "A p-value of 0.24 is large: a guesser does this well about 24% of the time."],
+    ["Your monthly electric bill is approximately Normal with a mean of $120 and a standard deviation of $15. About what percent of months is your bill between $90 and $150?", ["68%", "95%", "99.7%", "50%"], 1, "$90 and $150 are 2 standard deviations below and above the mean, so about 95% (the 68–95–99.7 rule)."],
+    ["For 25 cities, the correlation between hours of TV watched per week and average savings is r = −0.72. Which statement is correct?", ["There is a strong positive relationship", "Watching TV causes people to save less", "There is no relationship", "There is a fairly strong negative relationship, but it does not prove TV causes lower savings"], 3, "r = −0.72 is a fairly strong negative relationship. Correlation does not prove causation."],
+    ["A company predicts salary from years of experience with ŷ = 32,000 + 1,800x. What does the slope mean?", ["Each extra year of experience predicts $1,800 more in salary", "The starting salary is $1,800", "Everyone earns $32,000", "Salary goes up 1,800% each year"], 0, "The slope, 1,800, is the predicted change in salary for each extra year."],
+    ["Which describes investing rather than saving?", ["Keeping cash in a checking account", "Putting money in a savings account at 0.5%", "Buying shares of an S&P 500 index fund for long-term growth", "Keeping cash in a drawer"], 2, "Buying an index fund puts money at some risk for more long-term growth."],
+    ["A savings account earns 1% a year and inflation is 3% a year. Over time, the money in the account will…", ["Gain buying power", "Lose buying power", "Keep the same buying power", "Double"], 1, "Prices rise 3% while the money grows 1%, so it buys less over time."],
+    ["A 401(k) balance is $800.00, $840.00, $882.00, $926.10 in years 0, 1, 2, 3. What is the growth factor?", ["0.05", "40", "5", "1.05"], 3, "840 ÷ 800 = 1.05, and each year is 1.05 times the last."],
+    ["Which choice grows exponentially?", ["An index fund that grows 10% every year", "Adding $50 to a jar every year", "The same $100 deposit each month with no interest", "A side job that pays $500 a month"], 0, "Growing by the same percent each year is exponential; adding the same amount each time is linear."],
+    ["Why is an S&P 500 index fund usually less risky than putting all your money in one company's stock?", ["Index funds are guaranteed by the government", "Index funds only go up", "It owns stock in about 500 companies, so one company doing badly hurts less (diversification)", "Index funds have no risk at all"], 2, "Owning about 500 companies is diversification."],
+    ["Fund A charges a 1.5% yearly fee. Fund B, an S&P 500 index fund, charges 0.04%. Over 40 years, what does Fund A's higher fee do?", ["Nothing, because fees are small", "It guarantees Fund A earns more", "It only matters in the first year", "It can cost you tens of thousands of dollars, because the fee eats into compound growth every year"], 3, "A higher fee is taken every year, so it shrinks compound growth for 40 years."],
+  ];
+
+  // ---------- Part 9: calculation practice (same order as the final) ----------
+  // 2026 federal brackets for a single filer, after the $16,100 standard deduction
+  const STD = 16100, BR = [[12400, 10], [50400, 12], [105700, 22], [201775, 24], [256225, 32], [640600, 35], [Infinity, 37]];
+  const erf = (x) => { const s = x < 0 ? -1 : 1; x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
+  const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+  const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const R = (rand) => ({ int: (a, b) => a + Math.floor(rand() * (b - a + 1)), pick: (arr) => arr[Math.floor(rand() * arr.length)], step: (a, b, s) => a + s * Math.floor(rand() * (Math.floor((b - a) / s) + 1)) });
+
+  // each gen(r) returns { q, ans, unit, dec, tol, work[] }; r is null for the printed study guide numbers
+  const CALC = [
+    { title: "Gross pay", gen(r) {
+      const h = r ? r.int(12, 30) : 22, w = r ? r.step(15, 24, 0.25) : 18.5, ans = r2(h * w * 2);
+      return { q: `You work <strong>${h} hours per week</strong> at <strong>${money(w)} per hour</strong>, and you get paid every 2 weeks. What is your gross pay on one paycheck?`, ans, unit: "$", dec: 2, tol: 0.011,
+        work: ["Gross pay = hours per week × pay per hour × number of weeks", `One week: ${h} × ${money(w)} = ${money(h * w)}`, `Two weeks: ${money(h * w)} × 2 = <strong>${money(ans)}</strong>`] }; } },
+    { title: "Payroll (FICA) tax", gen(r) {
+      const g = r ? r2(r.int(12, 30) * r.step(15, 24, 0.25) * 2) : 814, ans = r2(g * 0.0765);
+      return { q: `Your gross pay on one paycheck is <strong>${money(g)}</strong>. Payroll (FICA) taxes are 7.65% of your pay. How much is taken out for payroll taxes?`, ans, unit: "$", dec: 2, tol: 0.011,
+        work: ["FICA = 6.2% Social Security + 1.45% Medicare = 7.65% = 0.0765", `${money(g)} × 0.0765 = ${fmt(g * 0.0765, 4)}`, `Round to the nearest cent: <strong>${money(ans)}</strong>`] }; } },
+    { title: "50/30/20 budget", gen(r) {
+      const m = r ? r.step(2400, 5200, 10) : 3450, ans = r2(m * 0.2);
+      return { q: `Your take-home pay is <strong>${money(m)}</strong> per month. Using a 50/30/20 budget, how much should go toward savings and paying off debt each month?`, ans, unit: "$", dec: 2, tol: 0.011,
+        work: ["50% needs, 30% wants, 20% savings & debt", `20% of ${money(m)} = 0.20 × ${money(m)} = <strong>${money(ans)}</strong>`] }; } },
+    { title: "Student loan interest", gen(r) {
+      const P = r ? r.pick([5000, 10000, 15000, 20000, 29500]) : 15000, rate = r ? r.pick([5.5, 6.08, 6.52, 7.05]) : 6.52, i = rate / 1200;
+      const pay = r ? r2((P * i) / (1 - Math.pow(1 + i, -120))) : 170.47, tot = r2(pay * 120), ans = r2(tot - P);
+      return { q: `You borrowed <strong>${money0(P)}</strong> in student loans at ${rate}% interest. On the 10-year plan your payment is <strong>${money(pay)} per month</strong>. If you make every payment for 10 years, how much interest will you pay in total?`, ans, unit: "$", dec: 2, tol: 0.011,
+        work: ["Number of payments: 10 years × 12 = 120", `Total paid: ${money(pay)} × 120 = ${money(tot)}`, `Interest = total paid − amount borrowed = ${money(tot)} − ${money0(P)} = <strong>${money(ans)}</strong>`] }; } },
+    { title: "Federal income tax with brackets", gen(r) {
+      const s = r ? r.step(36000, 98000, 500) : 52000, ti = s - STD;
+      let lo = 0, t = 0; const rows = [];
+      for (const [hi, rate] of BR) { if (ti <= lo) break; const slice = Math.min(ti, hi) - lo, tax = slice * rate / 100; t += tax; rows.push(`${rate}% of ${money0(slice)} (the dollars from ${money0(lo)} to ${money0(Math.min(ti, hi))}) = ${money(tax)}`); lo = hi; }
+      const ans = r2(t);
+      return { q: `You earn <strong>${money0(s)}</strong> a year. First subtract the $16,100 standard deduction. Then use the 2026 brackets to find your federal income tax.<table class="tax-table"><tr><th>Rate</th><th>Taxable income</th></tr><tr><td>10%</td><td>$0 to $12,400</td></tr><tr><td>12%</td><td>$12,400 to $50,400</td></tr><tr><td>22%</td><td>$50,400 to $105,700</td></tr></table>`, ans, unit: "$", dec: 2, tol: 0.011,
+        work: [`Taxable income: ${money0(s)} − $16,100 = ${money0(ti)}`, ...rows, `Add the slices: <strong>${money(ans)}</strong>`, `Your average tax rate is ${fmt(ans / s * 100, 1)}% of your pay, even though your top bracket is ${rows.length > 1 ? BR[rows.length - 1][1] : 10}%.`] }; } },
+    { title: "Simple interest", gen(r) {
+      const P = r ? r.step(6000, 18000, 100) : 9200, rate = r ? r.pick([4.9, 5.8, 6.4, 7.5, 8.9, 9.3]) : 5.8, t = r ? r.int(2, 5) : 3, ans = r2(P * rate / 100 * t);
+      return { q: `You borrow <strong>${money0(P)}</strong> for a used car at a simple interest rate of <strong>${rate}%</strong> for <strong>${t} years</strong>. How much interest will you pay?`, ans, unit: "$", dec: 2, tol: 0.011,
+        work: ["I = P × r × t (change the percent to a decimal)", `I = ${fmt(P, 0)} × ${rate / 100} × ${t}`, `I = <strong>${money(ans)}</strong>`] }; } },
+    { title: "Compound interest", gen(r) {
+      const P = r ? r.step(6000, 20000, 500) : 12000, rate = r ? r.pick([3.8, 4.2, 4.5, 5.0, 5.5, 6.5]) : 4.5, t = r ? r.int(2, 5) : 4;
+      const g = 1 + rate / 1200, A = P * Math.pow(g, 12 * t), ans = r2(A);
+      return { q: `You have <strong>${money0(P)}</strong> in student loans at <strong>${rate}%</strong> interest, compounded monthly. If you make no payments, how much will you owe in <strong>${t} years</strong>?`, ans, unit: "$", dec: 2, tol: 1,
+        work: ["A = P(1 + r/n)^(nt), with n = 12 for monthly", `A = ${fmt(P, 0)}(1 + ${rate / 100}/12)^(12 × ${t})`, `A = ${fmt(P, 0)}(${fmt(g, 6)})^${12 * t}`, `A ≈ <strong>${money(ans)}</strong> (answers within $1 count on the final)`] }; } },
+    { title: "normalcdf", gen(r) {
+      const mu = 12, sd = r ? r.pick([18, 19, 20]) : 19;
+      const kind = r ? r.pick([["lose money", "below", 0], ["lose more than 10%", "below", -10], ["gain more than 20%", "above", 20], ["gain between 0% and 20%", "between", 0, 20]]) : ["lose money", "below", 0];
+      let p, lo, hi;
+      if (kind[1] === "below") { p = Phi((kind[2] - mu) / sd); lo = "−1E99"; hi = kind[2]; }
+      else if (kind[1] === "above") { p = 1 - Phi((kind[2] - mu) / sd); lo = kind[2]; hi = "1E99"; }
+      else { p = Phi((kind[3] - mu) / sd) - Phi((kind[2] - mu) / sd); lo = kind[2]; hi = kind[3]; }
+      const ans = r2(p * 100);
+      return { q: `Since 1928, the S&P 500's yearly return has been roughly <strong>Normal</strong> with a mean of <strong>${mu}%</strong> and a standard deviation of <strong>${sd}%</strong>. In what percent of years would you <strong>${kind[0]}</strong>? Use normalcdf, and round to the nearest hundredth of a percent.`, ans, unit: "%", dec: 2, tol: 0.05,
+        work: ["On the calculator: normalcdf(lower, upper, μ, σ). Use −1E99 when there is no lower bound and 1E99 when there is no upper bound.", `lower = ${lo}, upper = ${hi}, μ = ${mu}, σ = ${sd}`, `normalcdf(${lo}, ${hi}, ${mu}, ${sd}) = ${p.toFixed(4)}`, `As a percent: ${p.toFixed(4)} × 100 = <strong>${fmt(ans, 2)}%</strong>`] }; } },
+    { title: "Residual", gen(r) {
+      const a = r ? r.step(30000, 42000, 1000) : 38000, b = r ? r.step(1500, 2800, 50) : 2150, x = r ? r.int(2, 12) : 6, pred = a + b * x;
+      const act = r ? pred + r.step(-4000, 4000, 100) : 48200, ans = act - pred;
+      return { q: `Using <strong>ŷ = ${fmt(a, 0)} + ${fmt(b, 0)}x</strong> (x = years of experience), a coworker has <strong>${x} years</strong> of experience and an actual salary of <strong>${money0(act)}</strong>. What is the residual?`, ans, unit: "$", dec: 2, tol: 0.011,
+        work: [`Predicted salary: ŷ = ${fmt(a, 0)} + ${fmt(b, 0)}(${x}) = ${money0(pred)}`, "Residual = actual − predicted", `${money0(act)} − ${money0(pred)} = <strong>${money(ans)}</strong>`, ans < 0 ? "Negative: the coworker earns less than the line predicts." : "Positive: the coworker earns more than the line predicts."] }; } },
+    { title: "z-score", gen(r) {
+      const m = r ? r.int(65, 82) : 72, s = r ? r.pick([4, 5, 6, 8, 10]) : 8, x = r ? m + r.pick([-2, -1, 1, 2, 3]) * s / 2 + r.int(-2, 2) : 86, ans = r2((x - m) / s);
+      return { q: `Scores on a certification exam have a mean of <strong>${m}</strong> and a standard deviation of <strong>${s}</strong>. You scored <strong>${x}</strong>. What is your z-score? Round to the nearest hundredth.`, ans, unit: "", dec: 2, tol: 0.011,
+        work: ["z = (value − mean) ÷ standard deviation", `z = (${x} − ${m}) ÷ ${s} = ${x - m} ÷ ${s}`, `z = <strong>${fmt(ans, 2)}</strong>`] }; } },
+    { title: "ROI", gen(r) {
+      const C = r ? r.pick([1200, 1250, 1500, 2000, 2400]) : 1250, V = r ? r2(C * (1 + r.step(-30, 120, 0.5) / 100)) : 1610, ans = r2((V - C) / C * 100);
+      return { q: `You paid <strong>${money(C)}</strong> for shares of a stock. They are now worth <strong>${money(V)}</strong>. What is your return on investment (ROI) as a percent? Round to the nearest hundredth.`, ans, unit: "%", dec: 2, tol: 0.011,
+        work: ["ROI = (current value − amount paid) ÷ amount paid × 100", `Gain: ${money(V)} − ${money(C)} = ${money(V - C)}`, `${money(V - C)} ÷ ${money(C)} = ${fmt((V - C) / C, 4)}`, `× 100 = <strong>${fmt(ans, 2)}%</strong>`] }; } },
+    { title: "How it all adds up (compound growth)", gen(r) {
+      const S20 = r ? r.step(500, 900, 10) : 690, E = r ? r.pick([100, 125, 150, 175, 200]) : 150, start = r ? r.pick([22, 23, 24]) : 22, free = start + 10, R0 = r ? r.pick([62, 65, 67]) : 65;
+      const yrs = R0 - free, M = S20 + E, i = 0.10 / 12, n = yrs * 12, FV = Math.round(M * (Math.pow(1 + i, n) - 1) / i), put = M * 12 * yrs, ans = FV - put;
+      return { q: `Your 20% for savings and debt is <strong>${money0(S20)}</strong> a month. For the first 10 years after training (age ${start} to ${free}), it pays off your student loans. Then you invest the full ${money0(S20)} every month in an S&P 500 index fund in your 401(k), and your employer adds a <strong>${money0(E)} match</strong>. It grows about 10% a year (the S&P 500's historical average) until you retire at <strong>${R0}</strong>, when your net worth is <strong>${money0(FV)}</strong>. How much of your net worth came from compound growth? (Total invested = the amount going in each month × 12 × the years you invest.) Round to the nearest dollar.`, ans, unit: "$", dec: 0, tol: 1,
+        work: [`Going in each month: ${money0(S20)} + ${money0(E)} match = ${money0(M)}`, `Years investing: ${R0} − ${free} = ${yrs}`, `Total invested: ${money0(M)} × 12 × ${yrs} = ${money0(put)}`, `(Where the ${money0(FV)} comes from: FV = ${M} × [(1 + 0.10/12)^(12 × ${yrs}) − 1] ÷ (0.10/12))`, `Growth = net worth − total invested = ${money0(FV)} − ${money0(put)} = <strong>${money0(ans)}</strong>`, `Your own money was only ${money0(S20 * 12 * yrs)}; the match and compounding did the rest.`] }; } },
+  ];
+
+  // ---------- Part 10: budget ----------
+  const BUD = { take: 3200, loan: 170.47, mins: { rent: 1000, food: 350, transport: 250, phone: 80, health: 130 }, saveMin: 320 };
+  const BUDF = [["rent", "🏠 Rent and utilities"], ["food", "🛒 Food"], ["transport", "🚗 Transportation"], ["phone", "📱 Phone and internet"], ["health", "🩺 Health & dental care (copays, prescriptions, dentist)"], ["loan", "🎓 Student loan"], ["save", "📈 Savings and investing"], ["fun", "🎉 Wants (fun, eating out, streaming)"]];
+
+  // ---------- answer checking ----------
+  const parseNum = (s) => { if (s == null) return NaN; s = String(s).replace(/[−–]/g, "-").replace(/[$,%\s]/g, ""); if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN; return parseFloat(s); };
+
+  // ---------- render ----------
+  let n = 0;
+  const parts = [];
+  function matchHTML(P) {
+    const letters = Object.keys(P.defs);
+    const rows = P.rows.map(([term], k) => { n++; const id = `${P.id}-${k}`; const v = S.a[id] || ""; return `<tr id="row-${id}" class="${S.ok[id] === true ? "right" : S.ok[id] === false ? "wrong" : ""}"><td><strong>${n}.</strong> ${esc(term)}</td><td><select data-id="${id}" aria-label="Definition letter for ${esc(term)}"><option value="">–</option>${letters.map((L) => `<option${v === L ? " selected" : ""}>${L}</option>`).join("")}</select><span class="mark" id="mk-${id}"></span></td></tr>`; }).join("");
+    return `<section class="card" id="${P.id}"><h2>${esc(P.title)}</h2><p class="muted">Pick the letter of the matching definition for each term.</p>
+      <ul class="defs">${letters.map((L) => `<li><b>${L}.</b> ${esc(P.defs[L])}</li>`).join("")}</ul>
+      <table class="match"><thead><tr><th>Term</th><th>Letter</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="row-actions"><button class="btn" type="button" data-checkpart="${P.id}">Check ${esc(P.title.split(":")[0])}</button><button class="btn ghost small" type="button" data-showpart="${P.id}">Show answers</button><span id="res-${P.id}" class="small"></span></div></section>`;
+  }
+  function blanksHTML() {
+    const rows = BLANKS.map(([s], k) => { n++; const id = `p6-${k}`; const v = S.a[id] || ""; const [a, b] = s.split("____");
+      return `<div class="q" id="row-${id}"><span class="q-num">${n}.</span>${esc(a)}<select data-id="${id}" aria-label="Blank ${n}"><option value="">–</option>${BANK.map((w) => `<option${v === w ? " selected" : ""}>${esc(w)}</option>`).join("")}</select>${esc(b)} <span class="mark" id="mk-${id}"></span></div>`; }).join("");
+    return `<section class="card" id="p6"><h2>Part 6: Fill in the blank</h2><div class="wordbank"><strong>Word bank:</strong> ${BANK.map(esc).join(" · ")}</div>${rows}
+      <div class="row-actions"><button class="btn" type="button" data-checkpart="p6">Check Part 6</button><button class="btn ghost small" type="button" data-showpart="p6">Show answers</button><span id="res-p6" class="small"></span></div></section>`;
+  }
+  function formulasHTML() {
+    const F = [["Gross pay", "hours per week × pay per hour × number of weeks"], ["Payroll (FICA) tax", "gross pay × 0.0765"], ["50/30/20 savings and debt", "take-home pay × 0.20"], ["Total interest on a loan", "(monthly payment × number of payments) − amount borrowed"],
+      ["Federal income tax", "taxable income = salary − standard deduction ($16,100); then tax each slice at its bracket's rate and add the slices"], ["Simple interest", "I = P × r × t"], ["Compound interest", "A = P(1 + r/n)^(nt)"],
+      ["Percent of a Normal distribution", "normalcdf(lower, upper, μ, σ) × 100 (use −1E99 or 1E99 when there's no bound)"], ["Residual", "actual value − predicted value (ŷ)"], ["z-score", "z = (value − mean) ÷ standard deviation"], ["ROI (as a percent)", "(current value − amount paid) ÷ amount paid × 100"], ["Future value of monthly deposits", "FV = P × [(1 + r/n)^(nt) − 1] ÷ (r/n)"]];
+    return `<section class="card" id="p7"><h2>Part 7: Formulas to know</h2><p class="muted">The final has a formula button on each calculation problem, but knowing these saves time. Round to the nearest hundredth unless a problem says otherwise. Change a percent to a decimal first (10% = 0.10), n = 12 for monthly, and t = years.</p>
+      <table class="formulas">${F.map(([a, b]) => `<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join("")}</table>
+      <p class="small">Growth from compounding = net worth − total money invested (the amount going in each month × 12 × years).</p></section>`;
+  }
+  function mcHTML() {
+    const qs = MC.map(([q, ch, ans, why], k) => { n++; const id = `p8-${k}`, v = S.a[id];
+      return `<div class="q" id="row-${id}"><div><span class="q-num">${n}.</span>${esc(q)}</div><ul class="choices">${ch.map((c, j) => `<li><label id="lab-${id}-${j}"><input type="radio" name="${id}" value="${j}" data-id="${id}"${String(v) === String(j) ? " checked" : ""}> ${"ABCD"[j]}) ${esc(c)}</label></li>`).join("")}</ul>
+        <div class="row-actions"><button class="btn small" type="button" data-checkmc="${k}">Check</button></div><div id="fb-${id}"></div></div>`; }).join("");
+    return `<section class="card" id="p8"><h2>Part 8: Concept practice</h2><p class="muted">These match the 20 multiple-choice questions on the final, in the same order.</p>${qs}</section>`;
+  }
+  function calcBlock(k) {
+    const C = CALC[k], id = `p9-${k}`, seed = S.seed[id];
+    const g = C.gen(seed ? R(rng(seed)) : null); C.cur = g;
+    const v = S.a[id] || "";
+    return `<span class="q-num">${C.num}.</span><strong>${esc(C.title)}.</strong> ${g.q}
+      <div class="row-actions">${g.unit === "$" ? "$" : ""}<input class="ans" type="text" inputmode="decimal" data-id="${id}" value="${esc(v)}" aria-label="Answer to problem ${C.num}">${g.unit === "%" ? "%" : ""}
+        <button class="btn small" type="button" data-checkcalc="${k}">Check</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div><div id="fb-${id}"></div>`;
+  }
+  function calcHTML() {
+    const qs = CALC.map((C, k) => { n++; C.num = n; return `<div class="q" id="row-p9-${k}">${calcBlock(k)}</div>`; }).join("");
+    return `<section class="card" id="p9"><h2>Part 9: Calculation practice</h2><p class="muted">These match the 12 calculation problems on the final, in the same order. Use the 🧮 calculator and the formulas in Part 7. When you check an answer, you'll see how to get it. Press <strong>🔄 New numbers</strong> to practice again with different numbers.</p>${qs}</section>`;
+  }
+  function budHTML() {
+    n++; const m = BUD.mins;
+    return `<section class="card" id="p10"><h2>Part 10: Budget plan practice</h2><p><span class="q-num">${n}.</span>This matches the budget plan question on the final. Your take-home pay (after taxes and health &amp; dental insurance) is <strong>${money(BUD.take)}</strong> a month, and your student loan payment is <strong>${money(BUD.loan)}</strong>. Fill in a budget that follows all four rules:</p>
+      <ol><li><strong>Every dollar has a job:</strong> the total is exactly ${money(BUD.take)}.</li><li><strong>Loan:</strong> at least ${money(BUD.loan)}.</li><li><strong>Needs:</strong> rent and utilities at least ${money0(m.rent)}, food ${money0(m.food)}, transportation ${money0(m.transport)}, phone and internet ${money0(m.phone)}, health &amp; dental care ${money0(m.health)}.</li><li><strong>Save:</strong> at least ${money0(BUD.saveMin)} (10% of take-home pay).</li></ol>
+      <table class="bud">${BUDF.map(([k, lab]) => `<tr><td>${lab}</td><td>$<input class="ans" type="text" inputmode="decimal" data-bud="${k}" value="${esc((S.bud || {})[k] || "")}"></td></tr>`).join("")}<tr><td><strong>Total</strong></td><td><strong id="budTotal">$0.00</strong></td></tr></table>
+      <div class="row-actions"><button class="btn" type="button" id="budCheck">Check my budget</button><button class="btn ghost small" type="button" id="budShow">Show one that works</button></div><div id="budFb"></div></section>`;
+  }
+
+  function render() {
+    n = 0;
+    const html = MATCH.map(matchHTML).join("") + blanksHTML() + formulasHTML() + mcHTML() + calcHTML() + budHTML();
+    $("guide").innerHTML = html;
+    $("toc").innerHTML = [["p1", "1 Paychecks"], ["p2", "2 Taxes"], ["p3", "3 Loans"], ["p4", "4 Stats"], ["p5", "5 Investing"], ["p6", "6 Blanks"], ["p7", "7 Formulas"], ["p8", "8 Concepts"], ["p9", "9 Calculations"], ["p10", "10 Budget"]].map(([id, t]) => `<a href="#${id}" id="toc-${id}">${t}</a>`).join("");
+    budTotal(); progress();
+    MATCH.forEach((P) => P.rows.forEach((_, k) => paint(`${P.id}-${k}`)));
+    BLANKS.forEach((_, k) => paint(`p6-${k}`));
+  }
+  function paint(id) {
+    const mk = $(`mk-${id}`), row = $(`row-${id}`); if (!mk) return;
+    const st = S.ok[id];
+    mk.innerHTML = st === true ? '<span class="ok">✓</span>' : st === false ? '<span class="no">✗</span>' : "";
+    if (row && row.tagName === "TR") row.className = st === true ? "right" : st === false ? "wrong" : "";
+  }
+  function progress() {
+    const total = MATCH.reduce((t, P) => t + P.rows.length, 0) + BLANKS.length + MC.length + CALC.length + 1;
+    const got = Object.values(S.ok).filter((x) => x === true).length;
+    $("progText").textContent = `${got} of ${total} correct`;
+    $("progBar").style.width = `${Math.round(got / total * 100)}%`;
+    const doneP = (pre, cnt) => { let c = 0; for (let k = 0; k < cnt; k++) if (S.ok[`${pre}-${k}`] === true) c++; return c === cnt; };
+    MATCH.forEach((P) => { const a = $(`toc-${P.id}`); if (a) a.classList.toggle("done", doneP(P.id, P.rows.length)); });
+    [["p6", BLANKS.length], ["p8", MC.length], ["p9", CALC.length]].forEach(([p, c]) => { const a = $(`toc-${p}`); if (a) a.classList.toggle("done", doneP(p, c)); });
+    const b = $("toc-p10"); if (b) b.classList.toggle("done", S.ok["p10"] === true);
+  }
+
+  function checkPart(pid, reveal) {
+    let ok = 0, tot = 0;
+    if (pid === "p6") {
+      BLANKS.forEach(([, ans], k) => { const id = `p6-${k}`; tot++; if (reveal) { S.a[id] = ans; const sel = document.querySelector(`select[data-id="${id}"]`); if (sel) sel.value = ans; }
+        const v = S.a[id] || ""; S.ok[id] = v ? v === ans : undefined; if (S.ok[id]) ok++; paint(id); });
+    } else {
+      const P = MATCH.find((x) => x.id === pid);
+      P.rows.forEach(([, ans], k) => { const id = `${pid}-${k}`; tot++; if (reveal) { S.a[id] = ans; const sel = document.querySelector(`select[data-id="${id}"]`); if (sel) sel.value = ans; }
+        const v = S.a[id] || ""; S.ok[id] = v ? v === ans : undefined; if (S.ok[id]) ok++; paint(id); });
+    }
+    $(`res-${pid}`).innerHTML = reveal ? "Answers filled in. Cover them up and try again!" : `<strong>${ok} of ${tot}</strong> correct.${ok < tot ? " Fix the ✗ rows and check again." : " 🎉 All correct!"}`;
+    save(); progress();
+  }
+  function checkMC(k) {
+    const [, ch, ans, why] = MC[k], id = `p8-${k}`, v = S.a[id];
+    if (v == null || v === "") { $(`fb-${id}`).innerHTML = '<div class="fb bad">Pick an answer first.</div>'; return; }
+    const right = Number(v) === ans; S.ok[id] = right;
+    ch.forEach((_, j) => { const l = $(`lab-${id}-${j}`); l.classList.toggle("right", right && j === ans); l.classList.toggle("wrong", !right && j === Number(v)); });
+    $(`fb-${id}`).innerHTML = right ? `<div class="fb good"><strong>✓ Correct!</strong> ${esc(why)}</div>` : `<div class="fb bad"><strong>✗ Not quite.</strong> Think it through and try another answer.</div>`;
+    save(); progress();
+  }
+  function checkCalc(k) {
+    const C = CALC[k], g = C.cur, id = `p9-${k}`, v = parseNum(S.a[id]);
+    if (isNaN(v)) { $(`fb-${id}`).innerHTML = '<div class="fb bad">Type a number first (like 814.00).</div>'; return; }
+    let right = Math.abs(v - g.ans) <= g.tol;
+    const steps = `<p class="work-h">How to get it:</p><ol class="work">${g.work.map((w) => `<li>${w}</li>`).join("")}</ol>`;
+    let msg;
+    if (right) msg = `<div class="fb good"><strong>✓ Correct!</strong> The answer is ${g.unit === "$" ? (g.dec ? money(g.ans) : money0(g.ans)) : fmt(g.ans, g.dec) + (g.unit === "%" ? "%" : "")}.${steps}</div>`;
+    else {
+      let hint = "";
+      if (g.unit === "%" && Math.abs(v - g.ans / 100) < 0.001) hint = " That's a decimal: multiply by 100 to make it a percent.";
+      else if (Math.abs(Math.abs(v) - Math.abs(g.ans)) <= g.tol && Math.sign(v) !== Math.sign(g.ans)) hint = " Check the sign (+ or −).";
+      else if (g.dec === 2 && Math.abs(v - g.ans) <= 0.06 && Math.abs(v - g.ans) > g.tol) hint = " Very close: check your rounding.";
+      msg = `<div class="fb bad"><strong>✗ Not quite.</strong>${hint} Compare your work to the steps below, then try the 🔄 New numbers to practice again.${steps}</div>`;
+    }
+    S.ok[id] = right; $(`fb-${id}`).innerHTML = msg; save(); progress();
+  }
+  const budVals = () => { const o = {}; BUDF.forEach(([k]) => { const x = parseNum((S.bud || {})[k]); o[k] = isNaN(x) ? 0 : x; }); return o; };
+  function budTotal() { const v = budVals(), t = Object.values(v).reduce((a, b) => a + b, 0); const el = $("budTotal"); if (el) el.textContent = money(t); return t; }
+  function checkBud() {
+    const v = budVals(), t = r2(budTotal()), m = BUD.mins;
+    const rules = [
+      [Math.abs(t - BUD.take) < 0.01, `Every dollar has a job: the total is ${money(t)}${Math.abs(t - BUD.take) < 0.01 ? "" : t < BUD.take ? ` (${money(BUD.take - t)} still needs a job)` : ` (${money(t - BUD.take)} too much)`}`],
+      [v.loan >= BUD.loan - 0.005, `Student loan is at least ${money(BUD.loan)}`],
+      [Object.keys(m).every((k) => v[k] >= m[k]), "Each need meets its minimum" + (Object.keys(m).some((k) => v[k] < m[k]) ? ": check " + Object.keys(m).filter((k) => v[k] < m[k]).map((k) => BUDF.find((b) => b[0] === k)[1].replace(/^\S+\s/, "")).join(", ") : "")],
+      [v.save >= BUD.saveMin - 0.005, `Savings is at least ${money0(BUD.saveMin)}`],
+    ];
+    const all = rules.every((r) => r[0]); S.ok["p10"] = all;
+    const sp = v.loan + v.save, pct = (x) => (x / BUD.take * 100).toFixed(1) + "%";
+    $("budFb").innerHTML = `<div class="fb ${all ? "good" : "bad"}"><ul class="rules">${rules.map(([ok, t]) => `<li>${ok ? "✓" : "✗"} ${t}</li>`).join("")}</ul>${all ? `<p>🎉 Your budget works! Needs ${pct(v.rent + v.food + v.transport + v.phone + v.health)}, wants ${pct(v.fun)}, savings &amp; debt ${pct(sp)} (the 50/30/20 guide is 50% / 30% / 20%). Moving money from wants into savings or extra loan payments makes you debt-free and rich sooner.</p>` : ""}</div>`;
+    save(); progress();
+  }
+  function showBud() {
+    const m = BUD.mins, fun = r2(BUD.take - (m.rent + m.food + m.transport + m.phone + m.health + BUD.loan + BUD.saveMin));
+    S.bud = { rent: m.rent, food: m.food, transport: m.transport, phone: m.phone, health: m.health, loan: BUD.loan, save: BUD.saveMin, fun };
+    BUDF.forEach(([k]) => { const el = document.querySelector(`input[data-bud="${k}"]`); if (el) el.value = S.bud[k]; });
+    budTotal(); checkBud();
+  }
+
+  document.addEventListener("change", (e) => {
+    const id = e.target.dataset.id; if (!id) return;
+    S.a[id] = e.target.value; if (!id.startsWith("p8") && !id.startsWith("p9")) { S.ok[id] = undefined; paint(id); }
+    save();
+  });
+  document.addEventListener("input", (e) => {
+    const id = e.target.dataset.id;
+    if (id && id.startsWith("p9")) { S.a[id] = e.target.value; save(); }
+    const b = e.target.dataset.bud; if (b) { S.bud = S.bud || {}; S.bud[b] = e.target.value; save(); budTotal(); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.id && e.target.dataset.id.startsWith("p9")) checkCalc(Number(e.target.dataset.id.split("-")[1])); });
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.checkpart) checkPart(t.dataset.checkpart, false);
+    else if (t.dataset.showpart) checkPart(t.dataset.showpart, true);
+    else if (t.dataset.checkmc) checkMC(Number(t.dataset.checkmc));
+    else if (t.dataset.checkcalc) checkCalc(Number(t.dataset.checkcalc));
+    else if (t.dataset.newcalc || t.dataset.resetcalc) {
+      const k = Number(t.dataset.newcalc || t.dataset.resetcalc), id = `p9-${k}`;
+      S.seed[id] = t.dataset.newcalc ? Math.floor(Math.random() * 1e9) + 1 : 0; S.a[id] = ""; delete S.ok[id];
+      $(`row-${id}`).innerHTML = calcBlock(k); save(); progress();
+      const inp = document.querySelector(`input[data-id="${id}"]`); if (inp) inp.focus();
+    }
+    else if (t.id === "budCheck") checkBud();
+    else if (t.id === "budShow") showBud();
+    else if (t.id === "resetAll") { if (confirm("Clear all your answers and start over?")) { S = { a: {}, ok: {}, seed: {} }; save(); render(); } }
+  });
+
+  render();
+  // the TI-84-style calculator from the final exam
+  if (window.QLSCalc) window.QLSCalc.setAvailable(true);
+})();
+
+// on-page zoom: − / + buttons (browser zoom and pinch-zoom also work)
+(function () {
+  const KEY = "qls-zoom", MIN = 0.7, MAX = 2, STEP = 0.1;
+  let z = 1;
+  try { z = Math.min(MAX, Math.max(MIN, parseFloat(localStorage.getItem(KEY)) || 1)); } catch (e) {}
+  const box = document.createElement("div");
+  box.className = "zoom-ctl";
+  box.setAttribute("role", "group"); box.setAttribute("aria-label", "Zoom");
+  box.innerHTML = '<button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" class="zoom-pct" title="Reset zoom to 100%">100%</button><button type="button" data-z="1" aria-label="Zoom in">+</button>';
+  document.body.appendChild(box);
+  const pct = box.querySelector(".zoom-pct");
+  const apply = () => { document.documentElement.style.setProperty("--page-zoom", z); document.body.classList.toggle("zoomed", z !== 1); pct.textContent = Math.round(z * 100) + "%"; box.querySelector('[data-z="-1"]').disabled = z <= MIN + 0.001; box.querySelector('[data-z="1"]').disabled = z >= MAX - 0.001; try { localStorage.setItem(KEY, z); } catch (e) {} };
+  box.addEventListener("click", (e) => { const b = e.target.closest("[data-z]"); if (!b) return; const d = +b.dataset.z; z = d === 0 ? 1 : Math.round(Math.min(MAX, Math.max(MIN, z + d * STEP)) * 10) / 10; apply(); });
+  apply();
+})();
