@@ -165,8 +165,8 @@
   ];
 
   // ---------- Part 10: budget ----------
-  const BUD = { take: 3200, loan: 170.47, mins: { rent: 1000, food: 350, transport: 250, phone: 80, health: 130 }, saveMin: 320 };
-  const BUDF = [["rent", "🏠 Rent and utilities"], ["food", "🛒 Food"], ["transport", "🚗 Transportation"], ["phone", "📱 Phone and internet"], ["health", "🩺 Health & dental care (copays, prescriptions, dentist)"], ["loan", "🎓 Student loan"], ["save", "📈 Savings and investing"], ["fun", "🎉 Wants (fun, eating out, streaming)"]];
+  const BUD = { take: 3200, loan: 170.47, mins: { rent: 1000, food: 350, transport: 150, insurance: 140, phone: 80, health: 130 }, saveMin: 320 };
+  const BUDF = [["rent", "🏠 Rent and utilities"], ["food", "🛒 Food"], ["transport", "🚗 Transportation (gas, upkeep, fares)"], ["insurance", "🛡️ Car & renters insurance"], ["phone", "📱 Phone and internet"], ["health", "🩺 Health & dental care (copays, prescriptions, dentist)"], ["loan", "🎓 Student loan"], ["save", "📈 Savings and investing"], ["fun", "🎉 Wants (fun, eating out, streaming)"]];
 
   // ---------- answer checking ----------
   const parseNum = (s) => { if (s == null) return NaN; s = String(s).replace(/[−–]/g, "-").replace(/[$,%\s]/g, ""); if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN; return parseFloat(s); };
@@ -217,7 +217,7 @@
   function budHTML() {
     n++; const m = BUD.mins;
     return `<section class="card" id="p10"><h2>Part 10: Budget plan practice</h2><p><span class="q-num">${n}.</span>This matches the budget plan question on the final. Your take-home pay (after taxes and health &amp; dental insurance) is <strong>${money(BUD.take)}</strong> a month, and your student loan payment is <strong>${money(BUD.loan)}</strong>. Fill in a budget that follows all four rules:</p>
-      <ol><li><strong>Every dollar has a job:</strong> the total is exactly ${money(BUD.take)}.</li><li><strong>Loan:</strong> at least ${money(BUD.loan)}.</li><li><strong>Needs:</strong> rent and utilities at least ${money0(m.rent)}, food ${money0(m.food)}, transportation ${money0(m.transport)}, phone and internet ${money0(m.phone)}, health &amp; dental care ${money0(m.health)}.</li><li><strong>Save:</strong> at least ${money0(BUD.saveMin)} (10% of take-home pay).</li></ol>
+      <ol><li><strong>Every dollar has a job:</strong> the total is exactly ${money(BUD.take)}.</li><li><strong>Loan:</strong> at least ${money(BUD.loan)}.</li><li><strong>Needs:</strong> rent and utilities at least ${money0(m.rent)}, food ${money0(m.food)}, transportation ${money0(m.transport)}, car &amp; renters insurance ${money0(m.insurance)}, phone and internet ${money0(m.phone)}, health &amp; dental care ${money0(m.health)}.</li><li><strong>Save:</strong> at least ${money0(BUD.saveMin)} (10% of take-home pay).</li></ol>
       <table class="bud">${BUDF.map(([k, lab]) => `<tr><td>${lab}</td><td>$<input class="ans" type="text" inputmode="decimal" data-bud="${k}" value="${esc((S.bud || {})[k] || "")}"></td></tr>`).join("")}<tr><td><strong>Total</strong></td><td><strong id="budTotal">$0.00</strong></td></tr></table>
       <div class="row-actions"><button class="btn" type="button" id="budCheck">Check my budget</button><button class="btn ghost small" type="button" id="budShow">Show one that works</button></div><div id="budFb"></div></section>`;
   }
@@ -297,12 +297,12 @@
     ];
     const all = rules.every((r) => r[0]); S.ok["p10"] = all;
     const sp = v.loan + v.save, pct = (x) => (x / BUD.take * 100).toFixed(1) + "%";
-    $("budFb").innerHTML = `<div class="fb ${all ? "good" : "bad"}"><ul class="rules">${rules.map(([ok, t]) => `<li>${ok ? "✓" : "✗"} ${t}</li>`).join("")}</ul>${all ? `<p>🎉 Your budget works! Needs ${pct(v.rent + v.food + v.transport + v.phone + v.health)}, wants ${pct(v.fun)}, savings &amp; debt ${pct(sp)} (the 50/30/20 guide is 50% / 30% / 20%). Moving money from wants into savings or extra loan payments makes you debt-free and rich sooner.</p>` : ""}</div>`;
+    $("budFb").innerHTML = `<div class="fb ${all ? "good" : "bad"}"><ul class="rules">${rules.map(([ok, t]) => `<li>${ok ? "✓" : "✗"} ${t}</li>`).join("")}</ul>${all ? `<p>🎉 Your budget works! Needs ${pct(v.rent + v.food + v.transport + v.insurance + v.phone + v.health)}, wants ${pct(v.fun)}, savings &amp; debt ${pct(sp)} (the 50/30/20 guide is 50% / 30% / 20%). Moving money from wants into savings or extra loan payments makes you debt-free and rich sooner.</p>` : ""}</div>`;
     save(); progress();
   }
   function showBud() {
-    const m = BUD.mins, fun = r2(BUD.take - (m.rent + m.food + m.transport + m.phone + m.health + BUD.loan + BUD.saveMin));
-    S.bud = { rent: m.rent, food: m.food, transport: m.transport, phone: m.phone, health: m.health, loan: BUD.loan, save: BUD.saveMin, fun };
+    const m = BUD.mins, fun = r2(BUD.take - (m.rent + m.food + m.transport + m.insurance + m.phone + m.health + BUD.loan + BUD.saveMin));
+    S.bud = { rent: m.rent, food: m.food, transport: m.transport, insurance: m.insurance, phone: m.phone, health: m.health, loan: BUD.loan, save: BUD.saveMin, fun };
     BUDF.forEach(([k]) => { const el = document.querySelector(`input[data-bud="${k}"]`); if (el) el.value = S.bud[k]; });
     budTotal(); checkBud();
   }
