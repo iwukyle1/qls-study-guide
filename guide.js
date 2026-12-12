@@ -193,7 +193,7 @@
       ["Percent of a Normal distribution", "normalcdf(lower, upper, μ, σ) × 100 (use −1E99 or 1E99 when there's no bound)"], ["Residual", "actual value − predicted value (ŷ)"], ["z-score", "z = (value − mean) ÷ standard deviation"], ["ROI (as a percent)", "(current value − amount paid) ÷ amount paid × 100"], ["Future value of monthly deposits", "FV = P × [(1 + r/n)^(nt) − 1] ÷ (r/n)"]];
     return `<section class="card" id="p7"><h2>Part 7: Formulas to know</h2><p class="muted">The final has a formula button on each calculation problem, but knowing these saves time. Round to the nearest hundredth unless a problem says otherwise. Change a percent to a decimal first (10% = 0.10), n = 12 for monthly, and t = years.</p>
       <table class="formulas">${F.map(([a, b]) => `<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join("")}</table>
-      <p class="small">Growth from compounding = net worth − total money invested (the amount going in each month × 12 × years).</p></section>`;
+      <p class="small">Growth from compounding = net worth − total money invested. Total money invested = (what went in each month while paying your loans × 12 × those years) + (what went in each month once debt-free × 12 × those years).</p></section>`;
   }
   function mcHTML() {
     const qs = MC.map(([q, ch, ans, why], k) => { n++; const id = `p8-${k}`, v = S.a[id];
