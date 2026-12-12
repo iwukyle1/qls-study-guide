@@ -117,7 +117,19 @@
       const g = 1 + rate / 1200, A = P * Math.pow(g, 12 * t), ans = r2(A);
       return { q: `You have <strong>${money0(P)}</strong> in student loans at <strong>${rate}%</strong> interest, compounded monthly. If you make no payments, how much will you owe in <strong>${t} years</strong>?`, ans, unit: "$", dec: 2, tol: 1,
         work: ["A = P(1 + r/n)^(nt), with n = 12 for monthly", `A = ${fmt(P, 0)}(1 + ${rate / 100}/12)^(12 × ${t})`, `A = ${fmt(P, 0)}(${fmt(g, 6)})^${12 * t}`, `A ≈ <strong>${money(ans)}</strong> (answers within $1 count on the final)`] }; } },
-    { title: "normalcdf", gen(r) {
+    { title: "normalcdf", how: `<details class="howto"><summary>❓ How do I use normalcdf on the calculator?</summary>
+        <ol>
+          <li>Open the <strong>🧮 Calculator</strong> and press <strong>normalcdf(</strong> (under the number keys).</li>
+          <li>Pick what the question asks about. The calculator fills in the “no limit” box for you.
+            <ul>
+              <li><b>Less than</b> a number (“lose money,” “below,” “lose more than 10%”): lower = <code>−1E99</code>, upper = the number. Losing money means a return below <code>0</code>. Losing more than 10% means below <code>−10</code>.</li>
+              <li><b>More than</b> a number (“gain more than 20%”): lower = the number, upper = <code>1E99</code>.</li>
+              <li><b>Between</b> two numbers: lower = the smaller one, upper = the bigger one.</li>
+            </ul></li>
+          <li>Type the mean in <b>μ</b> and the standard deviation in <b>σ</b>. Leave off the % sign: 12% is <code>12</code>.</li>
+          <li>Press <strong>Paste</strong>. You get a decimal, like <code>0.4512</code>. Multiply by 100 for the percent: <strong>45.12%</strong>. The calculator shows the percent too.</li>
+        </ol>
+        <button class="btn ghost small" type="button" data-ncdfhelp>Open the calculator's step-by-step guide</button></details>`, gen(r) {
       const mu = 12, sd = r ? r.pick([18, 19, 20]) : 19;
       const kind = r ? r.pick([["lose money", "below", 0], ["lose more than 10%", "below", -10], ["gain more than 20%", "above", 20], ["gain between 0% and 20%", "between", 0, 20]]) : ["lose money", "below", 0];
       let p, lo, hi;
@@ -191,7 +203,7 @@
     const v = S.a[id] || "";
     return `<span class="q-num">${C.num}.</span><strong>${esc(C.title)}.</strong> ${g.q}
       <div class="row-actions">${g.unit === "$" ? "$" : ""}<input class="ans" type="text" inputmode="decimal" data-id="${id}" value="${esc(v)}" aria-label="Answer to problem ${C.num}">${g.unit === "%" ? "%" : ""}
-        <button class="btn small" type="button" data-checkcalc="${k}">Check</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div><div id="fb-${id}"></div>`;
+        <button class="btn small" type="button" data-checkcalc="${k}">Check</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div>${C.how || ""}<div id="fb-${id}"></div>`;
   }
   function calcHTML() {
     const qs = CALC.map((C, k) => { n++; C.num = n; return `<div class="q" id="row-p9-${k}">${calcBlock(k)}</div>`; }).join("");
@@ -302,6 +314,7 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.id && e.target.dataset.id.startsWith("p9")) checkCalc(Number(e.target.dataset.id.split("-")[1])); });
   document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-ncdfhelp]") && window.QLSCalc && QLSCalc.ncdfHelp) { QLSCalc.ncdfHelp(); return; }
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.checkpart) checkPart(t.dataset.checkpart, false);
     else if (t.dataset.showpart) checkPart(t.dataset.showpart, true);
