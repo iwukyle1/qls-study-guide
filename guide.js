@@ -68,7 +68,7 @@
     ["A company predicts salary from years of experience with ŷ = 32,000 + 1,800x. What does the slope mean?", ["Each extra year of experience predicts $1,800 more in salary", "The starting salary is $1,800", "Everyone earns $32,000", "Salary goes up 1,800% each year"], 0, "The slope, 1,800, is the predicted change in salary for each extra year."],
     ["Which describes investing rather than saving?", ["Keeping cash in a checking account", "Putting money in a savings account at 0.5%", "Buying shares of an S&P 500 index fund for long-term growth", "Keeping cash in a drawer"], 2, "Buying an index fund puts money at some risk for more long-term growth."],
     ["A savings account earns 1% a year and inflation is 3% a year. Over time, the money in the account will…", ["Gain buying power", "Lose buying power", "Keep the same buying power", "Double"], 1, "Prices rise 3% while the money grows 1%, so it buys less over time."],
-    ["A 401(k) balance is $800.00, $840.00, $882.00, $926.10 in years 0, 1, 2, 3. What is the growth factor?", ["0.05", "40", "5", "1.05"], 3, "840 ÷ 800 = 1.05, and each year is 1.05 times the last."],
+    ["Your employer matches 100% of what you put in your 401(k), up to 4% of your pay. You earn $60,000 a year but put in only 2%. How much free match money are you leaving behind each year?", ["$2,400", "$1,200", "$600", "$0"], 1, "Full match: 4% × $60,000 = $2,400. You get 2% × $60,000 = $1,200. You leave $2,400 − $1,200 = $1,200 behind every year. Put in at least 4% to get it all."],
     ["Which choice grows exponentially?", ["An index fund that grows 10% every year", "Adding $50 to a jar every year", "The same $100 deposit each month with no interest", "A side job that pays $500 a month"], 0, "Growing by the same percent each year is exponential; adding the same amount each time is linear."],
     ["Why is an S&P 500 index fund usually less risky than putting all your money in one company's stock?", ["Index funds are guaranteed by the government", "Index funds only go up", "It owns stock in about 500 companies, so one company doing badly hurts less (diversification)", "Index funds have no risk at all"], 2, "Owning about 500 companies is diversification."],
     ["Fund A charges a 1.5% yearly fee. Fund B, an S&P 500 index fund, charges 0.04%. Over 40 years, what does Fund A's higher fee do?", ["Nothing, because fees are small", "It guarantees Fund A earns more", "It only matters in the first year", "It can cost you tens of thousands of dollars, because the fee eats into compound growth every year"], 3, "A higher fee is taken every year, so it shrinks compound growth for 40 years."],
@@ -83,6 +83,24 @@
   const R = (rand) => ({ int: (a, b) => a + Math.floor(rand() * (b - a + 1)), pick: (arr) => arr[Math.floor(rand() * arr.length)], step: (a, b, s) => a + s * Math.floor(rand() * (Math.floor((b - a) / s) + 1)) });
 
   // each gen(r) returns { q, ans, unit, dec, tol, work[] }; r is null for the printed study guide numbers
+  const NCDF_HOW = `<details class="howto"><summary>❓ How do I use normalcdf on the calculator?</summary>
+        <ol>
+          <li>Open the <strong>🧮 Calculator</strong> and press <strong>normalcdf(</strong> (under the number keys).</li>
+          <li>Pick what the question asks about. The calculator fills in the “no limit” box for you.
+            <ul>
+              <li><b>Less than</b> a number (“lose money,” “below,” “lose more than 10%”): lower = <code>−1E99</code>, upper = the number. Losing money means a return below <code>0</code>. Losing more than 10% means below <code>−10</code>.</li>
+              <li><b>More than</b> a number (“gain more than 20%”): lower = the number, upper = <code>1E99</code>.</li>
+              <li><b>Between</b> two numbers: lower = the smaller one, upper = the bigger one.</li>
+            </ul></li>
+          <li>Type the mean in <b>μ</b> and the standard deviation in <b>σ</b>. Leave off the % sign: 12% is <code>12</code>.</li>
+          <li>Press <strong>Paste</strong>. You get a decimal, like <code>0.4512</code>. Multiply by 100 for the percent: <strong>45.12%</strong>. The calculator shows the percent too.</li>
+        </ol>
+        <button class="btn ghost small" type="button" data-ncdfhelp>Open the calculator's step-by-step guide</button></details>`;
+  // the formula for each calculation problem, shown on the problem only for students with an IEP or 504 plan
+  const FM = ["Gross pay = hours per week × pay per hour × number of weeks", "Payroll tax = gross pay × tax rate (change the percent to a decimal: 7.65% = 0.0765)", "50/30/20 budget: needs = 50%, wants = 30%, savings & debt = 20% of take-home pay",
+    "Total paid = monthly payment × number of payments (10 years = 120 payments). Interest = total paid − amount borrowed", "Taxable income = salary − standard deduction. Tax each slice at its bracket's rate, then add the slices.", "Simple interest: I = P × r × t",
+    "Compound interest: A = P(1 + r/n)^(nt) (n = 12 for monthly)", "normalcdf(lower, upper, μ, σ) × 100. Less than a number: lower = −1E99. More than a number: upper = 1E99.", "Residual = actual value − predicted value (ŷ)", "z-score: z = (value − mean) ÷ standard deviation", "ROI = (current value − amount paid) ÷ amount paid × 100",
+    "Total money invested = amount going in each month × 12 × years. Growth from compounding = net worth − total money invested"];
   const CALC = [
     { title: "Gross pay", gen(r) {
       const h = r ? r.int(12, 30) : 22, w = r ? r.step(15, 24, 0.25) : 18.5, ans = r2(h * w * 2);
@@ -117,19 +135,7 @@
       const g = 1 + rate / 1200, A = P * Math.pow(g, 12 * t), ans = r2(A);
       return { q: `You have <strong>${money0(P)}</strong> in student loans at <strong>${rate}%</strong> interest, compounded monthly. If you make no payments, how much will you owe in <strong>${t} years</strong>?`, ans, unit: "$", dec: 2, tol: 1,
         work: ["A = P(1 + r/n)^(nt), with n = 12 for monthly", `A = ${fmt(P, 0)}(1 + ${rate / 100}/12)^(12 × ${t})`, `A = ${fmt(P, 0)}(${fmt(g, 6)})^${12 * t}`, `A ≈ <strong>${money(ans)}</strong> (answers within $1 count on the final)`] }; } },
-    { title: "normalcdf", how: `<details class="howto"><summary>❓ How do I use normalcdf on the calculator?</summary>
-        <ol>
-          <li>Open the <strong>🧮 Calculator</strong> and press <strong>normalcdf(</strong> (under the number keys).</li>
-          <li>Pick what the question asks about. The calculator fills in the “no limit” box for you.
-            <ul>
-              <li><b>Less than</b> a number (“lose money,” “below,” “lose more than 10%”): lower = <code>−1E99</code>, upper = the number. Losing money means a return below <code>0</code>. Losing more than 10% means below <code>−10</code>.</li>
-              <li><b>More than</b> a number (“gain more than 20%”): lower = the number, upper = <code>1E99</code>.</li>
-              <li><b>Between</b> two numbers: lower = the smaller one, upper = the bigger one.</li>
-            </ul></li>
-          <li>Type the mean in <b>μ</b> and the standard deviation in <b>σ</b>. Leave off the % sign: 12% is <code>12</code>.</li>
-          <li>Press <strong>Paste</strong>. You get a decimal, like <code>0.4512</code>. Multiply by 100 for the percent: <strong>45.12%</strong>. The calculator shows the percent too.</li>
-        </ol>
-        <button class="btn ghost small" type="button" data-ncdfhelp>Open the calculator's step-by-step guide</button></details>`, gen(r) {
+    { title: "normalcdf", how: NCDF_HOW, gen(r) {
       const mu = 12, sd = r ? r.pick([18, 19, 20]) : 19;
       const kind = r ? r.pick([["lose money", "below", 0], ["lose more than 10%", "below", -10], ["gain more than 20%", "above", 20], ["gain between 0% and 20%", "between", 0, 20]]) : ["lose money", "below", 0];
       let p, lo, hi;
@@ -137,7 +143,7 @@
       else if (kind[1] === "above") { p = 1 - Phi((kind[2] - mu) / sd); lo = kind[2]; hi = "1E99"; }
       else { p = Phi((kind[3] - mu) / sd) - Phi((kind[2] - mu) / sd); lo = kind[2]; hi = kind[3]; }
       const ans = r2(p * 100);
-      return { q: `Since 1928, the S&P 500's yearly return has been roughly <strong>Normal</strong> with a mean of <strong>${mu}%</strong> and a standard deviation of <strong>${sd}%</strong>. In what percent of years would you <strong>${kind[0]}</strong>? Use normalcdf, and round to the nearest hundredth of a percent.`, ans, unit: "%", dec: 2, tol: 0.05,
+      return { q: `Since 1928, the S&P 500's yearly return has been roughly <strong>Normal</strong> with a mean of <strong>${mu}%</strong> and a standard deviation of <strong>${sd}%</strong>. In what percent of years would you <strong>${kind[0]}</strong>? Round to the nearest hundredth of a percent.`, ans, unit: "%", dec: 2, tol: 0.05,
         work: ["On the calculator: normalcdf(lower, upper, μ, σ). Use −1E99 when there is no lower bound and 1E99 when there is no upper bound.", `lower = ${lo}, upper = ${hi}, μ = ${mu}, σ = ${sd}`, `normalcdf(${lo}, ${hi}, ${mu}, ${sd}) = ${p.toFixed(4)}`, `As a percent: ${p.toFixed(4)} × 100 = <strong>${fmt(ans, 2)}%</strong>`] }; } },
     { title: "Residual", gen(r) {
       const a = r ? r.step(30000, 42000, 1000) : 38000, b = r ? r.step(1500, 2800, 50) : 2150, x = r ? r.int(2, 12) : 6, pred = a + b * x;
@@ -192,9 +198,9 @@
     const F = [["Gross pay", "hours per week × pay per hour × number of weeks"], ["Payroll (FICA) tax", "gross pay × 0.0765"], ["50/30/20 savings and debt", "take-home pay × 0.20"], ["Total interest on a loan", "(monthly payment × number of payments) − amount borrowed"],
       ["Federal income tax", "taxable income = salary − standard deduction ($16,100); then tax each slice at its bracket's rate and add the slices"], ["Simple interest", "I = P × r × t"], ["Compound interest", "A = P(1 + r/n)^(nt)"],
       ["Percent of a Normal distribution", "normalcdf(lower, upper, μ, σ) × 100 (use −1E99 or 1E99 when there's no bound)"], ["Residual", "actual value − predicted value (ŷ)"], ["z-score", "z = (value − mean) ÷ standard deviation"], ["ROI (as a percent)", "(current value − amount paid) ÷ amount paid × 100"], ["Future value of monthly deposits", "FV = P × [(1 + r/n)^(nt) − 1] ÷ (r/n)"]];
-    return `<section class="card" id="p7"><h2>Part 7: Formulas to know</h2><p class="muted">The final has a formula button on each calculation problem, but knowing these saves time. Round to the nearest hundredth unless a problem says otherwise. Change a percent to a decimal first (10% = 0.10), n = 12 for monthly, and t = years.</p>
+    return `<section class="card" id="p7"><h2>Part 7: Formulas to know</h2><p class="muted">On the final you get a 📐 formula sheet like this one, and <strong>you decide which formula fits each problem</strong>. (Students with an IEP or 504 plan that includes formulas also get the formula on each problem.) Round to the nearest hundredth unless a problem says otherwise. Change a percent to a decimal first (10% = 0.10), n = 12 for monthly, and t = years.</p>
       <table class="formulas">${F.map(([a, b]) => `<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join("")}</table>
-      <p class="small">Growth from compounding = net worth − total money invested. Total money invested = (what went in each month while paying your loans × 12 × those years) + (what went in each month once debt-free × 12 × those years).</p></section>`;
+      ${NCDF_HOW}<p class="small">Growth from compounding = net worth − total money invested. Total money invested = (what went in each month while paying your loans × 12 × those years) + (what went in each month once debt-free × 12 × those years).</p></section>`;
   }
   function mcHTML() {
     const qs = MC.map(([q, ch, ans, why], k) => { n++; const id = `p8-${k}`, v = S.a[id];
@@ -206,13 +212,15 @@
     const C = CALC[k], id = `p9-${k}`, seed = S.seed[id];
     const g = C.gen(seed ? R(rng(seed)) : null); C.cur = g;
     const v = S.a[id] || "";
-    return `<span class="q-num">${C.num}.</span><strong>${esc(C.title)}.</strong> ${g.q}
+    const iep = !!S.iep;
+    return `<span class="q-num">${C.num}.</span>${iep ? `<strong>${esc(C.title)}.</strong> ` : ""}${g.q}${iep ? `<p class="fm-line">📐 ${esc(FM[k])}</p>` : ""}
       <div class="row-actions">${g.unit === "$" ? "$" : ""}<input class="ans" type="text" inputmode="decimal" data-id="${id}" value="${esc(v)}" aria-label="Answer to problem ${C.num}">${g.unit === "%" ? "%" : ""}
-        <button class="btn small" type="button" data-checkcalc="${k}">Check</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div>${C.how || ""}<div id="fb-${id}"></div>`;
+        <button class="btn small" type="button" data-checkcalc="${k}">Check</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div>${iep && C.how ? C.how : ""}<div id="fb-${id}"></div>`;
   }
   function calcHTML() {
     const qs = CALC.map((C, k) => { n++; C.num = n; return `<div class="q" id="row-p9-${k}">${calcBlock(k)}</div>`; }).join("");
-    return `<section class="card" id="p9"><h2>Part 9: Calculation practice</h2><p class="muted">These match the 12 calculation problems on the final, in the same order. Use the 🧮 calculator and the formulas in Part 7. When you check an answer, you'll see how to get it. Press <strong>🔄 New numbers</strong> to practice again with different numbers.</p>${qs}</section>`;
+    return `<section class="card" id="p9"><h2>Part 9: Calculation practice</h2><p class="muted">These match the 12 calculation problems on the final, in the same order. Use the 🧮 calculator, and decide which formula from Part 7 fits each problem, just like on the final. When you check an answer, you'll see how to get it. Press <strong>🔄 New numbers</strong> to practice again with different numbers.</p>
+      <label class="iep-toggle"><input type="checkbox" id="iepFm"${S.iep ? " checked" : ""}> I have an IEP or 504 plan that gives me formulas: show the formula on each problem.</label>${qs}</section>`;
   }
   function budHTML() {
     n++; const m = BUD.mins;
@@ -309,6 +317,7 @@
   }
 
   document.addEventListener("change", (e) => {
+    if (e.target.id === "iepFm") { S.iep = e.target.checked; save(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
     const id = e.target.dataset.id; if (!id) return;
     S.a[id] = e.target.value; if (!id.startsWith("p8") && !id.startsWith("p9")) { S.ok[id] = undefined; paint(id); }
     save();
