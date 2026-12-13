@@ -215,7 +215,7 @@
     const iep = !!S.iep;
     return `<span class="q-num">${C.num}.</span>${iep ? `<strong>${esc(C.title)}.</strong> ` : ""}${g.q}${iep ? `<p class="fm-line">📐 ${esc(FM[k])}</p>` : ""}
       <div class="row-actions">${g.unit === "$" ? "$" : ""}<input class="ans" type="text" inputmode="decimal" data-id="${id}" value="${esc(v)}" aria-label="Answer to problem ${C.num}">${g.unit === "%" ? "%" : ""}
-        <button class="btn small" type="button" data-checkcalc="${k}">Check</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div>${iep && C.how ? C.how : ""}<div id="fb-${id}"></div>`;
+        <button class="btn small" type="button" data-checkcalc="${k}">Check</button><button class="btn ghost small" type="button" data-howcalc="${k}">💡 Show me how</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div>${iep && C.how ? C.how : ""}<div id="fb-${id}"></div>`;
   }
   function calcHTML() {
     const qs = CALC.map((C, k) => { n++; C.num = n; return `<div class="q" id="row-p9-${k}">${calcBlock(k)}</div>`; }).join("");
@@ -277,6 +277,11 @@
     $(`fb-${id}`).innerHTML = right ? `<div class="fb good"><strong>✓ Correct!</strong> ${esc(why)}</div>` : `<div class="fb bad"><strong>✗ Not quite.</strong> Think it through and try another answer.</div>`;
     save(); progress();
   }
+  // "Show me how": the steps to the correct answer, without checking an answer first
+  function howCalc(k) {
+    const g = CALC[k].cur, id = `p9-${k}`;
+    $(`fb-${id}`).innerHTML = `<div class="fb how"><strong>💡 How to get the correct answer:</strong><ol class="work">${g.work.map((w) => `<li>${w}</li>`).join("")}</ol><p class="small muted">Now try 🔄 New numbers and solve one on your own.</p></div>`;
+  }
   function checkCalc(k) {
     const C = CALC[k], g = C.cur, id = `p9-${k}`, v = parseNum(S.a[id]);
     if (isNaN(v)) { $(`fb-${id}`).innerHTML = '<div class="fb bad">Type a number first (like 814.00).</div>'; return; }
@@ -335,6 +340,7 @@
     else if (t.dataset.showpart) checkPart(t.dataset.showpart, true);
     else if (t.dataset.checkmc) checkMC(Number(t.dataset.checkmc));
     else if (t.dataset.checkcalc) checkCalc(Number(t.dataset.checkcalc));
+    else if (t.dataset.howcalc) howCalc(Number(t.dataset.howcalc));
     else if (t.dataset.newcalc || t.dataset.resetcalc) {
       const k = Number(t.dataset.newcalc || t.dataset.resetcalc), id = `p9-${k}`;
       S.seed[id] = t.dataset.newcalc ? Math.floor(Math.random() * 1e9) + 1 : 0; S.a[id] = ""; delete S.ok[id];
