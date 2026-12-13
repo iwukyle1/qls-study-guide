@@ -235,7 +235,7 @@
         <button class="btn small" type="button" data-checkcalc="${k}">Check</button>${FBTN}<button class="btn ghost small" type="button" data-howcalc="${k}">💡 Show me how</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div>${iep && C.how ? C.how : ""}<div id="fb-${id}"></div>`;
   }
   function calcHTML() {
-    const qs = CALC.map((C, k) => { n++; C.num = n; return `<div class="q" id="row-p9-${k}">${calcBlock(k)}</div>`; }).join("");
+    const qs = CALC.map((C, k) => { n++; C.num = n; return `${k === 6 ? dayHTML(DAYS[3]) : ""}<div class="q" id="row-p9-${k}">${calcBlock(k)}</div>`; }).join("");
     return `<section class="card" id="p9"><h2>Part 8: Calculation practice</h2><p class="muted">These match the 12 calculation problems on the final, in the same order. Use the 🧮 calculator, open the 📐 Formula sheet, and decide which formula fits each problem, just like on the final. When you check an answer, you'll see how to get it. Press <strong>🔄 New numbers</strong> to practice again with different numbers.</p>
       <label class="iep-toggle"><input type="checkbox" id="iepFm"${S.iep ? " checked" : ""}> I have an IEP or 504 plan that gives me formulas: show the formula on each problem.</label>${qs}</section>`;
   }
@@ -270,14 +270,17 @@
       <ul class="expert-list">${EXPERTS.map(([who, kind, idea, url]) => `<li><a href="${url}" target="_blank" rel="noopener"><strong>${who}</strong></a> <span class="muted small">${kind}</span><br>${idea}</li>`).join("")}</ul>
       <p class="small muted">Links open in a new tab. If one is blocked on your school device, ask your teacher.</p></section>`;
   }
-  // three class periods: where to stop each day
-  const DAYS = [{ n: 1, parts: ["p1", "p2", "p3", "p4", "p5"], label: "Parts 1–5 (vocabulary)" },
-    { n: 2, parts: ["p6", "p8"], label: "Parts 6–7 (fill in the blanks and concept practice)" },
-    { n: 3, parts: ["p9", "p10"], label: "Parts 8–9 (calculations and the budget plan), then print" }];
-  const dayHTML = (d) => `<div class="day-bar" id="day-${d.n}"><strong>📅 Day ${d.n} of 3:</strong> ${d.label} <span class="day-count" id="dayc-${d.n}"></span></div>`;
+  // four class periods (about 50, 50, 37 and 50 minutes): where to stop each day
+  // a day can take whole parts, or only some problems of a part (from/to are problem positions in that part)
+  const DAYS = [{ n: 1, parts: [["p1"], ["p2"], ["p3"], ["p4"], ["p5"]], label: "Meet the money experts, then Parts 1–5 (vocabulary) · about 50 minutes" },
+    { n: 2, parts: [["p6"], ["p8"]], label: "Parts 6–7 (fill in the blanks and concept practice) · about 50 minutes" },
+    { n: 3, parts: [["p9", 0, 6]], label: "Part 8, problems 1–6 (paychecks, budget, loans, taxes, simple interest) · about 37 minutes" },
+    { n: 4, parts: [["p9", 6, 12], ["p10"]], label: "Part 8, problems 7–12, then Part 9 (the budget plan), then print · about 50 minutes" }];
+  const dayHTML = (d) => `<div class="day-bar" id="day-${d.n}"><strong>📅 Day ${d.n} of 4:</strong> ${d.label} <span class="day-count" id="dayc-${d.n}"></span></div>`;
   function dayCounts() {
-    const P = partList();
-    DAYS.forEach((d) => { const L = P.filter((x) => d.parts.includes(x.id)), tot = L.reduce((t, x) => t + x.ids.length, 0), done = L.reduce((t, x) => t + x.done, 0);
+    const P = partList(), isDone = (id) => (id === "p10" ? BUDF.some(([k]) => filled((S.bud || {})[k])) : filled(S.a[id]));
+    DAYS.forEach((d) => { const ids = d.parts.flatMap(([pid, a, b]) => { const x = P.find((q) => q.id === pid); return x ? x.ids.slice(a || 0, b == null ? undefined : b) : []; });
+      const tot = ids.length, done = ids.filter(isDone).length;
       const el = $(`dayc-${d.n}`); if (el) el.innerHTML = done >= tot ? `· ✅ all ${tot} done` : `· ${done} of ${tot} done`;
       const bar = $(`day-${d.n}`); if (bar) bar.classList.toggle("done", done >= tot); });
   }
@@ -357,7 +360,7 @@
   }
   function render() {
     n = 0;
-    const html = accHTML() + expertsHTML() + dayHTML(DAYS[0]) + MATCH.map(matchHTML).join("") + dayHTML(DAYS[1]) + blanksHTML() + mcHTML() + dayHTML(DAYS[2]) + calcHTML() + budHTML() + finishHTML();
+    const html = accHTML() + dayHTML(DAYS[0]) + expertsHTML() + MATCH.map(matchHTML).join("") + dayHTML(DAYS[1]) + blanksHTML() + mcHTML() + dayHTML(DAYS[2]) + calcHTML() + budHTML() + finishHTML();
     $("guide").innerHTML = html;
     $("toc").innerHTML = [["p1", "1 Paychecks"], ["p2", "2 Taxes"], ["p3", "3 Loans"], ["p4", "4 Stats"], ["p5", "5 Investing"], ["p6", "6 Blanks"], ["p8", "7 Concepts"], ["p9", "8 Calculations"], ["p10", "9 Budget"]].map(([id, t]) => `<a href="#${id}" id="toc-${id}">${t}</a>`).join("");
     budTotal(); progress();
