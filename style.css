@@ -174,3 +174,5 @@ body.zoomed > header, body.zoomed > main, body.zoomed > footer { zoom: var(--pag
 .fin-miss p { margin: 0 0 8px; }
 .fin-miss .btn { text-decoration: none; display: inline-block; }
 @media print { .fin-miss { display: none !important; } }
+.day-print { flex-basis: 100%; margin: 0 0 8px; padding: 12px 14px; border: 2px dashed #c7d2fe; border-radius: 12px; background: #fff; text-align: center; }
+.day-print .id-row { justify-content: center; margin: 8px 0; }
