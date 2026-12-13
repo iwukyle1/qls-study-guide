@@ -4,6 +4,12 @@
    Part 9 budget plan. A 📐 Formula sheet button opens the formulas. Students can check every answer. */
 (function () {
   "use strict";
+  // numbers that change by law come from the exam's data.js (updated every July 1): payroll (FICA) tax, tax brackets
+  const XD = window.EXAM_DATA || {}, XP = XD.payroll || {}, XT = XD.tax || {}, inR = (x, lo, hi, d) => (Number(x) >= lo && Number(x) <= hi ? Number(x) : d);
+  const FICA_SS = inR(XP.ss, 3, 10, 6.2), FICA_MED = inR(XP.medicare, 0.5, 4, 1.45), FICA = Math.round((FICA_SS + FICA_MED) * 100) / 100, FICA_DEC = Math.round(FICA * 100) / 10000;
+  const TAXOK = Array.isArray(XT.BR) && Number(XT.STD) > 0, TAXYEAR = TAXOK ? XT.year : 2026;
+  const STD = TAXOK ? Number(XT.STD) : 16100, BR = TAXOK ? XT.BR.map(([hi, r]) => [hi == null ? Infinity : Number(hi), Number(r)]) : [[12400, 10], [50400, 12], [105700, 22], [201775, 24], [256225, 32], [640600, 35], [Infinity, 37]];
+  const STD$ = "$" + STD.toLocaleString("en-US");
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (x, d) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -23,7 +29,7 @@
       defs: { A: "Expenses you must pay to live and work, like rent, food, transportation and health care", B: "Your total pay before any taxes or deductions come out", C: "A plan that splits take-home pay: 50% needs, 30% wants, 20% savings and debt", D: "The amount of money borrowed or invested, before any interest", E: "The pay left after taxes and deductions (like health insurance); the money you build a budget with", F: "Extras you could live without, like streaming services and eating out", G: "A plan that gives every dollar of your income a job", H: "Money borrowed to pay for school that you pay back with interest" } },
     { id: "p2", title: "Part 2: Taxes", rows: [
       ["Payroll (FICA) taxes", "C"], ["Progressive tax", "E"], ["Tax bracket", "G"], ["Marginal tax rate", "A"], ["Standard deduction", "F"], ["Itemized deductions", "D"], ["Sales tax", "B"]],
-      defs: { A: "The tax rate on the next dollar you earn, in your highest bracket", B: "A tax added to the price of things you buy", C: "The 7.65% taken from each paycheck: 6.2% Social Security plus 1.45% Medicare", D: "Listing your actual deductible expenses one by one", E: "A tax where people with higher incomes pay a higher percent", F: "A set amount you can subtract from your income before tax, with no receipts needed", G: "A range of income that is taxed at one rate" } },
+      defs: { A: "The tax rate on the next dollar you earn, in your highest bracket", B: "A tax added to the price of things you buy", C: `The ${FICA}% taken from each paycheck: ${FICA_SS}% Social Security plus ${FICA_MED}% Medicare`, D: "Listing your actual deductible expenses one by one", E: "A tax where people with higher incomes pay a higher percent", F: "A set amount you can subtract from your income before tax, with no receipts needed", G: "A range of income that is taxed at one rate" } },
     { id: "p3", title: "Part 3: Loans, credit and interest", rows: [
       ["Interest", "G"], ["Interest rate", "D"], ["Simple interest", "C"], ["Compound interest", "F"], ["APR (annual percentage rate)", "A"], ["Secured loan", "H"], ["Collateral", "B"], ["Term (of a loan)", "E"]],
       defs: { A: "The yearly cost of a loan, including the interest rate plus fees", B: "Something of value, like a car, that backs a loan", C: "Interest charged only on the principal: I = Prt", D: "Interest written as a percent of the principal per year", E: "How long you have to pay a loan back", F: "Interest earned on the principal and on earlier interest (\"interest on interest\")", G: "The cost of borrowing money, or the money you earn for saving or investing", H: "A loan backed by collateral that the lender can take if you don't pay" } },
@@ -56,7 +62,7 @@
     ["In a 50/30/20 budget, which expense is a need?", ["Concert tickets", "New sneakers", "Your share of the rent", "A streaming subscription"], 2, "Rent is a need. The others are wants (the 30%)."],
     ["In the federal income tax, people with higher incomes pay a higher percent of their income. What kind of tax is this?", ["Flat tax", "Sales tax", "Progressive tax", "Payroll tax"], 2, "A tax where higher incomes pay a higher percent is progressive."],
     ["A coworker turns down a raise because it would “put him in a higher tax bracket.” Which statement is true?", ["All of his income would be taxed at the higher rate", "Only the dollars above the bracket line are taxed at the higher rate, so he would still take home more", "A raise can lower your take-home pay", "Tax brackets only apply to sales tax"], 1, "Only the dollars in the higher bracket are taxed at the higher rate, so a raise always means more take-home pay."],
-    ["Your itemized deductions add up to $11,200. The standard deduction for a single filer is $16,100. What should you do?", ["Itemize", "Take both deductions", "Take the standard deduction", "Take neither"], 2, "$16,100 is bigger than $11,200, so the standard deduction lowers your taxes more. You can only take one."],
+    [`Your itemized deductions add up to $11,200. The standard deduction for a single filer is ${STD$}. What should you do?`, ["Itemize", "Take both deductions", "Take the standard deduction", "Take neither"], 2, `${STD$} is bigger than $11,200, so the standard deduction lowers your taxes more. You can only take one.`],
     ["What are the three basic parts of a loan?", ["Principal, interest rate and term", "Principal, credit score and down payment", "Lender, borrower and bank", "APR, fees and insurance"], 0, "Every loan has a principal (amount borrowed), an interest rate and a term (how long)."],
     ["Why is a secured loan, like a car loan, less risky for the lender?", ["Secured loans have no interest", "The borrower must have perfect credit", "The government pays it back", "The lender can take the collateral if you don't pay"], 3, "The collateral (the car) backs the loan."],
     ["A dealer offers a 5.9% interest rate, but the paperwork shows a 6.4% APR. Why is the APR higher?", ["The APR includes fees as well as interest", "The APR is a mistake", "The APR is a monthly rate", "APR is only for credit cards"], 0, "APR adds the loan's fees to the interest rate, so it shows the true yearly cost."],
@@ -75,8 +81,7 @@
   ];
 
   // ---------- Part 9: calculation practice (same order as the final) ----------
-  // 2026 federal brackets for a single filer, after the $16,100 standard deduction
-  const STD = 16100, BR = [[12400, 10], [50400, 12], [105700, 22], [201775, 24], [256225, 32], [640600, 35], [Infinity, 37]];
+  // federal brackets for a single filer (STD and BR at the top of this file, from data.js)
   const erf = (x) => { const s = x < 0 ? -1 : 1; x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
   const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -92,7 +97,7 @@
         </ol>
         <button class="btn ghost small" type="button" data-ncdfhelp>Open the calculator's step-by-step guide</button></details>`;
   // the formula for each calculation problem, shown on the problem only for students with an IEP or 504 plan
-  const FM = ["Gross pay = hours per week × pay per hour × number of weeks", "Payroll tax = gross pay × tax rate (change the percent to a decimal: 7.65% = 0.0765)", "50/30/20 budget: needs = 50%, wants = 30%, savings & debt = 20% of take-home pay",
+  const FM = ["Gross pay = hours per week × pay per hour × number of weeks", `Payroll tax = gross pay × tax rate (change the percent to a decimal: ${FICA}% = ${FICA_DEC})`, "50/30/20 budget: needs = 50%, wants = 30%, savings & debt = 20% of take-home pay",
     "Total paid = monthly payment × number of payments (10 years = 120 payments). Interest = total paid − amount borrowed", "Taxable income = salary − standard deduction. Tax each slice at its bracket's rate, then add the slices.", "Simple interest: I = P × r × t",
     "Compound interest: A = P(1 + r/n)^(nt) (n = 12 for monthly)", "normalcdf(lower, upper, μ, σ) × 100. lower = the smaller number, upper = the bigger number.", "Residual = actual value − predicted value (ŷ)", "z-score: z = (value − mean) ÷ standard deviation", "ROI = (current value − amount paid) ÷ amount paid × 100",
     "Total money invested = amount going in each month × 12 × years. Growth from compounding = net worth − total money invested"];
@@ -102,9 +107,9 @@
       return { q: `You work <strong>${h} hours per week</strong> at <strong>${money(w)} per hour</strong>, and you get paid every 2 weeks. What is your gross pay on one paycheck?`, ans, unit: "$", dec: 2, tol: 0.011,
         work: ["Gross pay = hours per week × pay per hour × number of weeks", `One week: ${h} × ${money(w)} = ${money(h * w)}`, `Two weeks: ${money(h * w)} × 2 = <strong>${money(ans)}</strong>`] }; } },
     { title: "Payroll (FICA) tax", gen(r) {
-      const g = r ? r2(r.int(12, 30) * r.step(15, 24, 0.25) * 2) : 814, ans = r2(g * 0.0765);
-      return { q: `Your gross pay on one paycheck is <strong>${money(g)}</strong>. Payroll (FICA) taxes are 7.65% of your pay. How much is taken out for payroll taxes?`, ans, unit: "$", dec: 2, tol: 0.011,
-        work: ["FICA = 6.2% Social Security + 1.45% Medicare = 7.65% = 0.0765", `${money(g)} × 0.0765 = ${fmt(g * 0.0765, 4)}`, `Round to the nearest cent: <strong>${money(ans)}</strong>`] }; } },
+      const g = r ? r2(r.int(12, 30) * r.step(15, 24, 0.25) * 2) : 814, ans = r2(g * FICA_DEC);
+      return { q: `Your gross pay on one paycheck is <strong>${money(g)}</strong>. Payroll (FICA) taxes are ${FICA}% of your pay. How much is taken out for payroll taxes?`, ans, unit: "$", dec: 2, tol: 0.011,
+        work: [`FICA = ${FICA_SS}% Social Security + ${FICA_MED}% Medicare = ${FICA}% = ${FICA_DEC}`, `${money(g)} × ${FICA_DEC} = ${fmt(g * FICA_DEC, 4)}`, `Round to the nearest cent: <strong>${money(ans)}</strong>`] }; } },
     { title: "50/30/20 budget", gen(r) {
       const m = r ? r.step(2400, 5200, 10) : 3450, ans = r2(m * 0.2);
       return { q: `Your take-home pay is <strong>${money(m)}</strong> per month. Using a 50/30/20 budget, how much should go toward savings and paying off debt each month?`, ans, unit: "$", dec: 2, tol: 0.011,
@@ -119,8 +124,8 @@
       let lo = 0, t = 0; const rows = [];
       for (const [hi, rate] of BR) { if (ti <= lo) break; const slice = Math.min(ti, hi) - lo, tax = slice * rate / 100; t += tax; rows.push(`${rate}% of ${money0(slice)} (the dollars from ${money0(lo)} to ${money0(Math.min(ti, hi))}) = ${money(tax)}`); lo = hi; }
       const ans = r2(t);
-      return { q: `You earn <strong>${money0(s)}</strong> a year. First subtract the $16,100 standard deduction. Then use the 2026 brackets to find your federal income tax.<table class="tax-table"><tr><th>Rate</th><th>Taxable income</th></tr><tr><td>10%</td><td>$0 to $12,400</td></tr><tr><td>12%</td><td>$12,400 to $50,400</td></tr><tr><td>22%</td><td>$50,400 to $105,700</td></tr></table>`, ans, unit: "$", dec: 2, tol: 0.011,
-        work: [`Taxable income: ${money0(s)} − $16,100 = ${money0(ti)}`, ...rows, `Add the slices: <strong>${money(ans)}</strong>`, `Your average tax rate is ${fmt(ans / s * 100, 1)}% of your pay, even though your top bracket is ${rows.length > 1 ? BR[rows.length - 1][1] : 10}%.`] }; } },
+      return { q: `You earn <strong>${money0(s)}</strong> a year. First subtract the ${STD$} standard deduction. Then use the ${TAXYEAR} brackets to find your federal income tax.<table class="tax-table"><tr><th>Rate</th><th>Taxable income</th></tr>${BR.slice(0, 3).map(([hi, rt], k) => `<tr><td>${rt}%</td><td>${money0(k ? BR[k - 1][0] : 0)} to ${money0(hi)}</td></tr>`).join("")}</table>`, ans, unit: "$", dec: 2, tol: 0.011,
+        work: [`Taxable income: ${money0(s)} − ${STD$} = ${money0(ti)}`, ...rows, `Add the slices: <strong>${money(ans)}</strong>`, `Your average tax rate is ${fmt(ans / s * 100, 1)}% of your pay, even though your top bracket is ${rows.length > 1 ? BR[rows.length - 1][1] : 10}%.`] }; } },
     { title: "Simple interest", gen(r) {
       const P = r ? r.step(6000, 18000, 100) : 9200, rate = r ? r.pick([4.9, 5.8, 6.4, 7.5, 8.9, 9.3]) : 5.8, t = r ? r.int(2, 5) : 3, ans = r2(P * rate / 100 * t);
       return { q: `You borrow <strong>${money0(P)}</strong> for a used car at a simple interest rate of <strong>${rate}%</strong> for <strong>${t} years</strong>. How much interest will you pay?`, ans, unit: "$", dec: 2, tol: 0.011,
@@ -201,8 +206,8 @@
     }
     m.hidden = false;
   }
-  const FLIST = [["Gross pay", "hours per week × pay per hour × number of weeks"], ["Payroll (FICA) tax", "gross pay × 0.0765"], ["50/30/20 savings and debt", "take-home pay × 0.20"], ["Total interest on a loan", "(monthly payment × number of payments) − amount borrowed"],
-      ["Federal income tax", "taxable income = salary − standard deduction ($16,100); then tax each slice at its bracket's rate and add the slices"], ["Simple interest", "I = P × r × t"], ["Compound interest", "A = P(1 + r/n)^(nt)"],
+  const FLIST = [["Gross pay", "hours per week × pay per hour × number of weeks"], ["Payroll (FICA) tax", `gross pay × ${FICA_DEC} (${FICA_SS}% Social Security + ${FICA_MED}% Medicare = ${FICA}%)`], ["50/30/20 savings and debt", "take-home pay × 0.20"], ["Total interest on a loan", "(monthly payment × number of payments) − amount borrowed"],
+      ["Federal income tax", `taxable income = salary − standard deduction (${STD$} in ${TAXYEAR}); then tax each slice at its bracket's rate and add the slices`], ["Simple interest", "I = P × r × t"], ["Compound interest", "A = P(1 + r/n)^(nt)"],
       ["Percent of a Normal distribution", "normalcdf(lower, upper, μ, σ) × 100 (lower = the smaller number, upper = the bigger number)"], ["Residual", "actual value − predicted value (ŷ)"], ["z-score", "z = (value − mean) ÷ standard deviation"], ["ROI (as a percent)", "(current value − amount paid) ÷ amount paid × 100"], ["Future value of monthly deposits", "FV = P × [(1 + r/n)^(nt) − 1] ÷ (r/n)"], ["68–95–99.7 rule", "in a Normal distribution, about 68% of values are within 1 SD of the mean, 95% within 2 SD, 99.7% within 3 SD"]];
   const MC_FORMULA = new Set(MC.map((m, k) => (/Normal with a mean/.test(m[0]) ? k : -1)).filter((k) => k >= 0)); // concept questions that use a formula
   function mcHTML() {
