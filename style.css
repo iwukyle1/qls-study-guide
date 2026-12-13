@@ -170,3 +170,7 @@ body.zoomed > header, body.zoomed > main, body.zoomed > footer { zoom: var(--pag
 .day-next { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 18px 0 8px; }
 .day-next .btn { text-decoration: none; }
 @media print { .day-pick, .day-next { display: none !important; } }
+.fin-miss { margin: 10px 0; padding: 10px 14px; border-radius: 10px; background: #eff6ff; border: 2px solid #3b82f6; }
+.fin-miss p { margin: 0 0 8px; }
+.fin-miss .btn { text-decoration: none; display: inline-block; }
+@media print { .fin-miss { display: none !important; } }
