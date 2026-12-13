@@ -125,3 +125,31 @@ body.zoomed > header, body.zoomed > main, body.zoomed > footer { zoom: var(--pag
 .fs-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .fs-head h2 { margin: 0; }
 @media print { .fs-modal { display: none !important; } }
+
+/* accommodations, finishing, and the printout */
+.acc-box .acc-opt { display: block; font-weight: 600; margin: 6px 0; }
+.acc-box .notice { margin-top: 10px; padding: 10px 12px; border-left: 4px solid var(--gold, #c99a2e); background: #fff8e6; border-radius: 6px; }
+.acc-box .notice p { margin: 4px 0; }
+.big-text main { zoom: 1.18; }
+.id-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0; }
+.id-row input { margin-left: 6px; padding: 4px 6px; }
+.id-row input.need { outline: 2px solid #dc2626; }
+.wish { font-size: 1.15rem; font-weight: 700; }
+#printSheet { display: none; }
+#printSheet h1 { font-size: 20px; margin: 0 0 6px; }
+#printSheet h3 { margin: 14px 0 4px; font-size: 15px; }
+#printSheet table { border-collapse: collapse; width: 100%; font-size: 12px; }
+#printSheet td, #printSheet th { border: 1px solid #ccc; padding: 3px 6px; text-align: left; vertical-align: top; }
+#printSheet .ps-n { width: 32px; }
+#printSheet .ps-big { font-size: 15px; }
+#printSheet .ps-sum { width: auto; margin: 8px 0; }
+@media print {
+  body.printing-sheet > *:not(#printSheet) { display: none !important; }
+  body.printing-sheet #printSheet { display: block; }
+  .acc-box, #p11 .row-actions, .id-row { display: none; }
+}
+#printSheet .ps-table { table-layout: fixed; }
+#printSheet .ps-table td:nth-child(2) { width: 42%; }
+.expert-list { padding-left: 18px; }
+.expert-list li { margin: 8px 0; }
+@media print { .experts { display: none; } }
