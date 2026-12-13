@@ -86,12 +86,7 @@
   const NCDF_HOW = `<details class="howto"><summary>❓ How do I use normalcdf on the calculator?</summary>
         <ol>
           <li>Open the <strong>🧮 Calculator</strong> and press <strong>normalcdf(</strong> (under the number keys).</li>
-          <li>Pick what the question asks about. The calculator fills in the “no limit” box for you.
-            <ul>
-              <li><b>Less than</b> a number (“lose money,” “below,” “lose more than 10%”): lower = <code>−1E99</code>, upper = the number. Losing money means a return below <code>0</code>. Losing more than 10% means below <code>−10</code>.</li>
-              <li><b>More than</b> a number (“gain more than 20%”): lower = the number, upper = <code>1E99</code>.</li>
-              <li><b>Between</b> two numbers: lower = the smaller one, upper = the bigger one.</li>
-            </ul></li>
+          <li>Type the <b>lower</b> number (the smaller one) and the <b>upper</b> number (the bigger one). Every normalcdf question gives you both. A loss of up to 10% means between <code>−10</code> and <code>0</code>.</li>
           <li>Type the mean in <b>μ</b> and the standard deviation in <b>σ</b>. Leave off the % sign: 12% is <code>12</code>.</li>
           <li>Press <strong>Paste</strong>. You get a decimal, like <code>0.4512</code>. Multiply by 100 for the percent: <strong>45.12%</strong>. The calculator shows the percent too.</li>
         </ol>
@@ -99,7 +94,7 @@
   // the formula for each calculation problem, shown on the problem only for students with an IEP or 504 plan
   const FM = ["Gross pay = hours per week × pay per hour × number of weeks", "Payroll tax = gross pay × tax rate (change the percent to a decimal: 7.65% = 0.0765)", "50/30/20 budget: needs = 50%, wants = 30%, savings & debt = 20% of take-home pay",
     "Total paid = monthly payment × number of payments (10 years = 120 payments). Interest = total paid − amount borrowed", "Taxable income = salary − standard deduction. Tax each slice at its bracket's rate, then add the slices.", "Simple interest: I = P × r × t",
-    "Compound interest: A = P(1 + r/n)^(nt) (n = 12 for monthly)", "normalcdf(lower, upper, μ, σ) × 100. Less than a number: lower = −1E99. More than a number: upper = 1E99.", "Residual = actual value − predicted value (ŷ)", "z-score: z = (value − mean) ÷ standard deviation", "ROI = (current value − amount paid) ÷ amount paid × 100",
+    "Compound interest: A = P(1 + r/n)^(nt) (n = 12 for monthly)", "normalcdf(lower, upper, μ, σ) × 100. lower = the smaller number, upper = the bigger number.", "Residual = actual value − predicted value (ŷ)", "z-score: z = (value − mean) ÷ standard deviation", "ROI = (current value − amount paid) ÷ amount paid × 100",
     "Total money invested = amount going in each month × 12 × years. Growth from compounding = net worth − total money invested"];
   const CALC = [
     { title: "Gross pay", gen(r) {
@@ -137,14 +132,12 @@
         work: ["A = P(1 + r/n)^(nt), with n = 12 for monthly", `A = ${fmt(P, 0)}(1 + ${rate / 100}/12)^(12 × ${t})`, `A = ${fmt(P, 0)}(${fmt(g, 6)})^${12 * t}`, `A ≈ <strong>${money(ans)}</strong> (answers within $1 count on the final)`] }; } },
     { title: "normalcdf", how: NCDF_HOW, gen(r) {
       const mu = 12, sd = r ? r.pick([18, 19, 20]) : 19;
-      const kind = r ? r.pick([["lose money", "below", 0], ["lose more than 10%", "below", -10], ["gain more than 20%", "above", 20], ["gain between 0% and 20%", "between", 0, 20]]) : ["lose money", "below", 0];
-      let p, lo, hi;
-      if (kind[1] === "below") { p = Phi((kind[2] - mu) / sd); lo = "−1E99"; hi = kind[2]; }
-      else if (kind[1] === "above") { p = 1 - Phi((kind[2] - mu) / sd); lo = kind[2]; hi = "1E99"; }
-      else { p = Phi((kind[3] - mu) / sd) - Phi((kind[2] - mu) / sd); lo = kind[2]; hi = kind[3]; }
+      // always a lower and an upper bound: the share of years with a return between two numbers
+      const [lo, hi, what] = r ? r.pick([[-10, 0, "a loss of up to 10%"], [-20, 0, "a loss of up to 20%"], [0, 20, "a gain of up to 20%"], [10, 30, "a gain of 10% to 30%"], [-10, 10, "between a 10% loss and a 10% gain"]]) : [-10, 0, "a loss of up to 10%"];
+      const p = Phi((hi - mu) / sd) - Phi((lo - mu) / sd);
       const ans = r2(p * 100);
-      return { q: `Since 1928, the S&P 500's yearly return has been roughly <strong>Normal</strong> with a mean of <strong>${mu}%</strong> and a standard deviation of <strong>${sd}%</strong>. In what percent of years would you <strong>${kind[0]}</strong>? Round to the nearest hundredth of a percent.`, ans, unit: "%", dec: 2, tol: 0.05,
-        work: ["On the calculator: normalcdf(lower, upper, μ, σ). Use −1E99 when there is no lower bound and 1E99 when there is no upper bound.", `lower = ${lo}, upper = ${hi}, μ = ${mu}, σ = ${sd}`, `normalcdf(${lo}, ${hi}, ${mu}, ${sd}) = ${p.toFixed(4)}`, `As a percent: ${p.toFixed(4)} × 100 = <strong>${fmt(ans, 2)}%</strong>`] }; } },
+      return { q: `Since 1928, the S&P 500's yearly return has been roughly <strong>Normal</strong> with a mean of <strong>${mu}%</strong> and a standard deviation of <strong>${sd}%</strong>. In what percent of years would the return be <strong>between ${lo}% and ${hi}%</strong> (${what})? Round to the nearest hundredth of a percent.`, ans, unit: "%", dec: 2, tol: 0.05,
+        work: ["On the calculator: normalcdf(lower, upper, μ, σ). lower = the smaller number, upper = the bigger number.", `lower = ${lo}, upper = ${hi}, μ = ${mu}, σ = ${sd}`, `normalcdf(${lo}, ${hi}, ${mu}, ${sd}) = ${p.toFixed(4)}`, `As a percent: ${p.toFixed(4)} × 100 = <strong>${fmt(ans, 2)}%</strong>`] }; } },
     { title: "Residual", gen(r) {
       const a = r ? r.step(30000, 42000, 1000) : 38000, b = r ? r.step(1500, 2800, 50) : 2150, x = r ? r.int(2, 12) : 6, pred = a + b * x;
       const act = r ? pred + r.step(-4000, 4000, 100) : 48200, ans = act - pred;
@@ -210,7 +203,7 @@
   }
   const FLIST = [["Gross pay", "hours per week × pay per hour × number of weeks"], ["Payroll (FICA) tax", "gross pay × 0.0765"], ["50/30/20 savings and debt", "take-home pay × 0.20"], ["Total interest on a loan", "(monthly payment × number of payments) − amount borrowed"],
       ["Federal income tax", "taxable income = salary − standard deduction ($16,100); then tax each slice at its bracket's rate and add the slices"], ["Simple interest", "I = P × r × t"], ["Compound interest", "A = P(1 + r/n)^(nt)"],
-      ["Percent of a Normal distribution", "normalcdf(lower, upper, μ, σ) × 100 (use −1E99 or 1E99 when there's no bound)"], ["Residual", "actual value − predicted value (ŷ)"], ["z-score", "z = (value − mean) ÷ standard deviation"], ["ROI (as a percent)", "(current value − amount paid) ÷ amount paid × 100"], ["Future value of monthly deposits", "FV = P × [(1 + r/n)^(nt) − 1] ÷ (r/n)"], ["68–95–99.7 rule", "in a Normal distribution, about 68% of values are within 1 SD of the mean, 95% within 2 SD, 99.7% within 3 SD"]];
+      ["Percent of a Normal distribution", "normalcdf(lower, upper, μ, σ) × 100 (lower = the smaller number, upper = the bigger number)"], ["Residual", "actual value − predicted value (ŷ)"], ["z-score", "z = (value − mean) ÷ standard deviation"], ["ROI (as a percent)", "(current value − amount paid) ÷ amount paid × 100"], ["Future value of monthly deposits", "FV = P × [(1 + r/n)^(nt) − 1] ÷ (r/n)"], ["68–95–99.7 rule", "in a Normal distribution, about 68% of values are within 1 SD of the mean, 95% within 2 SD, 99.7% within 3 SD"]];
   const MC_FORMULA = new Set(MC.map((m, k) => (/Normal with a mean/.test(m[0]) ? k : -1)).filter((k) => k >= 0)); // concept questions that use a formula
   function mcHTML() {
     const qs = MC.map(([q, ch, ans, why], k) => { n++; const id = `p8-${k}`, v = S.a[id];
