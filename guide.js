@@ -1,7 +1,7 @@
 /* Multimillionaire Journey Final: interactive study guide.
-   Parts 1-6 vocabulary, Part 7 formulas, Part 8 concept practice (matches the 20 multiple-choice
-   questions on the final), Part 9 calculation practice (matches the 12 calculation questions),
-   Part 10 budget plan. Students can check every answer; calculation checks show the full work. */
+   Parts 1-6 vocabulary, Part 7 concept practice (matches the multiple-choice
+   questions on the final), Part 8 calculation practice (matches the 12 calculation questions),
+   Part 9 budget plan. A 📐 Formula sheet button opens the formulas. Students can check every answer. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -194,19 +194,29 @@
     return `<section class="card" id="p6"><h2>Part 6: Fill in the blank</h2><div class="wordbank"><strong>Word bank:</strong> ${BANK.map(esc).join(" · ")}</div>${rows}
       <div class="row-actions"><button class="btn" type="button" data-checkpart="p6">Check Part 6</button><button class="btn ghost small" type="button" data-showpart="p6">Show answers</button><span id="res-p6" class="small"></span></div></section>`;
   }
-  function formulasHTML() {
-    const F = [["Gross pay", "hours per week × pay per hour × number of weeks"], ["Payroll (FICA) tax", "gross pay × 0.0765"], ["50/30/20 savings and debt", "take-home pay × 0.20"], ["Total interest on a loan", "(monthly payment × number of payments) − amount borrowed"],
-      ["Federal income tax", "taxable income = salary − standard deduction ($16,100); then tax each slice at its bracket's rate and add the slices"], ["Simple interest", "I = P × r × t"], ["Compound interest", "A = P(1 + r/n)^(nt)"],
-      ["Percent of a Normal distribution", "normalcdf(lower, upper, μ, σ) × 100 (use −1E99 or 1E99 when there's no bound)"], ["Residual", "actual value − predicted value (ŷ)"], ["z-score", "z = (value − mean) ÷ standard deviation"], ["ROI (as a percent)", "(current value − amount paid) ÷ amount paid × 100"], ["Future value of monthly deposits", "FV = P × [(1 + r/n)^(nt) − 1] ÷ (r/n)"]];
-    return `<section class="card" id="p7"><h2>Part 7: Formulas to know</h2><p class="muted">On the final you get a 📐 formula sheet like this one, and <strong>you decide which formula fits each problem</strong>. (Students with an IEP or 504 plan that includes formulas also get the formula on each problem.) Round to the nearest hundredth unless a problem says otherwise. Change a percent to a decimal first (10% = 0.10), n = 12 for monthly, and t = years.</p>
-      <table class="formulas">${F.map(([a, b]) => `<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join("")}</table>
-      ${NCDF_HOW}<p class="small">Growth from compounding = net worth − total money invested. Total money invested = (what went in each month while paying your loans × 12 × those years) + (what went in each month once debt-free × 12 × those years).</p></section>`;
+  const FBTN = `<button class="btn ghost small" type="button" data-fsheet>📐 Formula sheet</button>`;
+  // 📐 Formula sheet pop-up (the same formulas students get on the final)
+  function showFsheet() {
+    let m = $("fsModal");
+    if (!m) {
+      m = document.createElement("div"); m.id = "fsModal"; m.className = "fs-modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Formula sheet");
+      m.innerHTML = `<div class="fs-box"><div class="fs-head"><h2>📐 Formula sheet</h2><button class="btn small" type="button" data-fclose>✕ Close</button></div>
+        <p class="muted small">Round to the nearest hundredth unless a problem says otherwise. Change a percent to a decimal first (10% = 0.10), n = 12 for monthly, and t = years.</p>
+        <table class="formulas">${FLIST.map(([a, b]) => `<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td></tr>`).join("")}</table>
+        <p class="small">Total money invested = what goes in each month × 12 × years (add up each stretch, like while paying your loans and once you're debt-free).</p>${NCDF_HOW}</div>`;
+      document.body.appendChild(m);
+    }
+    m.hidden = false;
   }
+  const FLIST = [["Gross pay", "hours per week × pay per hour × number of weeks"], ["Payroll (FICA) tax", "gross pay × 0.0765"], ["50/30/20 savings and debt", "take-home pay × 0.20"], ["Total interest on a loan", "(monthly payment × number of payments) − amount borrowed"],
+      ["Federal income tax", "taxable income = salary − standard deduction ($16,100); then tax each slice at its bracket's rate and add the slices"], ["Simple interest", "I = P × r × t"], ["Compound interest", "A = P(1 + r/n)^(nt)"],
+      ["Percent of a Normal distribution", "normalcdf(lower, upper, μ, σ) × 100 (use −1E99 or 1E99 when there's no bound)"], ["Residual", "actual value − predicted value (ŷ)"], ["z-score", "z = (value − mean) ÷ standard deviation"], ["ROI (as a percent)", "(current value − amount paid) ÷ amount paid × 100"], ["Future value of monthly deposits", "FV = P × [(1 + r/n)^(nt) − 1] ÷ (r/n)"], ["68–95–99.7 rule", "in a Normal distribution, about 68% of values are within 1 SD of the mean, 95% within 2 SD, 99.7% within 3 SD"]];
+  const MC_FORMULA = new Set(MC.map((m, k) => (/Normal with a mean/.test(m[0]) ? k : -1)).filter((k) => k >= 0)); // concept questions that use a formula
   function mcHTML() {
     const qs = MC.map(([q, ch, ans, why], k) => { n++; const id = `p8-${k}`, v = S.a[id];
       return `<div class="q" id="row-${id}"><div><span class="q-num">${n}.</span>${esc(q)}</div><ul class="choices">${ch.map((c, j) => `<li><label id="lab-${id}-${j}"><input type="radio" name="${id}" value="${j}" data-id="${id}"${String(v) === String(j) ? " checked" : ""}> ${"ABCD"[j]}) ${esc(c)}</label></li>`).join("")}</ul>
-        <div class="row-actions"><button class="btn small" type="button" data-checkmc="${k}">Check</button></div><div id="fb-${id}"></div></div>`; }).join("");
-    return `<section class="card" id="p8"><h2>Part 8: Concept practice</h2><p class="muted">These match the 20 multiple-choice questions on the final, in the same order.</p>${qs}</section>`;
+        <div class="row-actions"><button class="btn small" type="button" data-checkmc="${k}">Check</button>${MC_FORMULA.has(k) ? FBTN : ""}</div><div id="fb-${id}"></div></div>`; }).join("");
+    return `<section class="card" id="p8"><h2>Part 7: Concept practice</h2><p class="muted">Practice for the multiple-choice questions on the final, in the same order.</p>${qs}</section>`;
   }
   function calcBlock(k) {
     const C = CALC[k], id = `p9-${k}`, seed = S.seed[id];
@@ -215,26 +225,26 @@
     const iep = !!S.iep;
     return `<span class="q-num">${C.num}.</span>${iep ? `<strong>${esc(C.title)}.</strong> ` : ""}${g.q}${iep ? `<p class="fm-line">📐 ${esc(FM[k])}</p>` : ""}
       <div class="row-actions">${g.unit === "$" ? "$" : ""}<input class="ans" type="text" inputmode="decimal" data-id="${id}" value="${esc(v)}" aria-label="Answer to problem ${C.num}">${g.unit === "%" ? "%" : ""}
-        <button class="btn small" type="button" data-checkcalc="${k}">Check</button><button class="btn ghost small" type="button" data-howcalc="${k}">💡 Show me how</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div>${iep && C.how ? C.how : ""}<div id="fb-${id}"></div>`;
+        <button class="btn small" type="button" data-checkcalc="${k}">Check</button>${FBTN}<button class="btn ghost small" type="button" data-howcalc="${k}">💡 Show me how</button><button class="btn ghost small" type="button" data-newcalc="${k}">🔄 New numbers</button>${seed ? `<button class="btn ghost small" type="button" data-resetcalc="${k}">Study guide numbers</button>` : ""}</div>${iep && C.how ? C.how : ""}<div id="fb-${id}"></div>`;
   }
   function calcHTML() {
     const qs = CALC.map((C, k) => { n++; C.num = n; return `<div class="q" id="row-p9-${k}">${calcBlock(k)}</div>`; }).join("");
-    return `<section class="card" id="p9"><h2>Part 9: Calculation practice</h2><p class="muted">These match the 12 calculation problems on the final, in the same order. Use the 🧮 calculator, and decide which formula from Part 7 fits each problem, just like on the final. When you check an answer, you'll see how to get it. Press <strong>🔄 New numbers</strong> to practice again with different numbers.</p>
+    return `<section class="card" id="p9"><h2>Part 8: Calculation practice</h2><p class="muted">These match the 12 calculation problems on the final, in the same order. Use the 🧮 calculator, open the 📐 Formula sheet, and decide which formula fits each problem, just like on the final. When you check an answer, you'll see how to get it. Press <strong>🔄 New numbers</strong> to practice again with different numbers.</p>
       <label class="iep-toggle"><input type="checkbox" id="iepFm"${S.iep ? " checked" : ""}> I have an IEP or 504 plan that gives me formulas: show the formula on each problem.</label>${qs}</section>`;
   }
   function budHTML() {
     n++; const m = BUD.mins;
-    return `<section class="card" id="p10"><h2>Part 10: Budget plan practice</h2><p><span class="q-num">${n}.</span>This matches the budget plan question on the final. Your take-home pay (after taxes and health &amp; dental insurance) is <strong>${money(BUD.take)}</strong> a month, and your student loan payment is <strong>${money(BUD.loan)}</strong>. Fill in a budget that follows all four rules:</p>
+    return `<section class="card" id="p10"><h2>Part 9: Budget plan practice</h2><p><span class="q-num">${n}.</span>This matches the budget plan question on the final. Your take-home pay (after taxes and health &amp; dental insurance) is <strong>${money(BUD.take)}</strong> a month, and your student loan payment is <strong>${money(BUD.loan)}</strong>. Fill in a budget that follows all four rules:</p>
       <ol><li><strong>Every dollar has a job:</strong> the total is exactly ${money(BUD.take)}.</li><li><strong>Loan:</strong> at least ${money(BUD.loan)}.</li><li><strong>Needs:</strong> rent and utilities at least ${money0(m.rent)}, food ${money0(m.food)}, transportation ${money0(m.transport)}, car &amp; renters insurance ${money0(m.insurance)}, phone and internet ${money0(m.phone)}, health &amp; dental care ${money0(m.health)}.</li><li><strong>Save:</strong> savings and investing at least ${money0(BUD.saveMin)} (10% of take-home pay), and your emergency fund at least ${money0(BUD.efMin)} (5%).</li></ol><p class="small">🧭 On the final, your budget becomes your plan for life: your loan payment, savings, emergency fund, and needs + wants are used in all of your Retirement Day numbers.</p>
       <table class="bud">${BUDF.map(([k, lab]) => `<tr><td>${lab}</td><td>$<input class="ans" type="text" inputmode="decimal" data-bud="${k}" value="${esc((S.bud || {})[k] || "")}"></td></tr>`).join("")}<tr><td><strong>Total</strong></td><td><strong id="budTotal">$0.00</strong></td></tr></table>
-      <div class="row-actions"><button class="btn" type="button" id="budCheck">Check my budget</button><button class="btn ghost small" type="button" id="budShow">Show one that works</button></div><div id="budFb"></div></section>`;
+      <div class="row-actions"><button class="btn" type="button" id="budCheck">Check my budget</button><button class="btn ghost small" type="button" id="budShow">Show one that works</button>${FBTN}</div><div id="budFb"></div></section>`;
   }
 
   function render() {
     n = 0;
-    const html = MATCH.map(matchHTML).join("") + blanksHTML() + formulasHTML() + mcHTML() + calcHTML() + budHTML();
+    const html = MATCH.map(matchHTML).join("") + blanksHTML() + mcHTML() + calcHTML() + budHTML();
     $("guide").innerHTML = html;
-    $("toc").innerHTML = [["p1", "1 Paychecks"], ["p2", "2 Taxes"], ["p3", "3 Loans"], ["p4", "4 Stats"], ["p5", "5 Investing"], ["p6", "6 Blanks"], ["p7", "7 Formulas"], ["p8", "8 Concepts"], ["p9", "9 Calculations"], ["p10", "10 Budget"]].map(([id, t]) => `<a href="#${id}" id="toc-${id}">${t}</a>`).join("");
+    $("toc").innerHTML = [["p1", "1 Paychecks"], ["p2", "2 Taxes"], ["p3", "3 Loans"], ["p4", "4 Stats"], ["p5", "5 Investing"], ["p6", "6 Blanks"], ["p8", "7 Concepts"], ["p9", "8 Calculations"], ["p10", "9 Budget"]].map(([id, t]) => `<a href="#${id}" id="toc-${id}">${t}</a>`).join("");
     budTotal(); progress();
     MATCH.forEach((P) => P.rows.forEach((_, k) => paint(`${P.id}-${k}`)));
     BLANKS.forEach((_, k) => paint(`p6-${k}`));
@@ -332,9 +342,12 @@
     if (id && id.startsWith("p9")) { S.a[id] = e.target.value; save(); }
     const b = e.target.dataset.bud; if (b) { S.bud = S.bud || {}; S.bud[b] = e.target.value; save(); budTotal(); }
   });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("fsModal") && !$("fsModal").hidden) $("fsModal").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.id && e.target.dataset.id.startsWith("p9")) checkCalc(Number(e.target.dataset.id.split("-")[1])); });
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-ncdfhelp]") && window.QLSCalc && QLSCalc.ncdfHelp) { QLSCalc.ncdfHelp(); return; }
+    if (e.target.closest("[data-fsheet]")) { showFsheet(); return; }
+    if (e.target.closest("[data-fclose]") || e.target.id === "fsModal") { $("fsModal").hidden = true; return; }
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.checkpart) checkPart(t.dataset.checkpart, false);
     else if (t.dataset.showpart) checkPart(t.dataset.showpart, true);
