@@ -119,3 +119,9 @@ body.zoomed > header, body.zoomed > main, body.zoomed > footer { zoom: var(--pag
 .iep-toggle { display: block; margin: 6px 0 12px; padding: 8px 12px; background: #f4f0ff; border: 1px solid #d9cffb; border-radius: 8px; font-size: .93rem; cursor: pointer; }
 @media print { .iep-toggle { display: none; } }
 .fb.how { background: #eef5ff; border-left: 4px solid #1d4ed8; }
+.fs-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 4vh 12px; overflow-y: auto; }
+.fs-modal[hidden] { display: none; }
+.fs-box { background: #fff; border-radius: 12px; max-width: 760px; width: 100%; padding: 14px 18px 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); }
+.fs-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fs-head h2 { margin: 0; }
+@media print { .fs-modal { display: none !important; } }
