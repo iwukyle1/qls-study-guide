@@ -272,18 +272,49 @@
   }
   // four class periods (about 50, 50, 37 and 50 minutes): where to stop each day
   // a day can take whole parts, or only some problems of a part (from/to are problem positions in that part)
-  const DAYS = [{ n: 1, parts: [["p1"], ["p2"], ["p3"], ["p4"], ["p5"]], label: "Meet the money experts, then Parts 1–5 (vocabulary) · about 50 minutes" },
-    { n: 2, parts: [["p6"], ["p8"]], label: "Parts 6–7 (fill in the blanks and concept practice) · about 50 minutes" },
-    { n: 3, parts: [["p9", 0, 6]], label: "Part 8, problems 1–6 (paychecks, budget, loans, taxes, simple interest) · about 37 minutes" },
-    { n: 4, parts: [["p9", 6, 12], ["p10"]], label: "Part 8, problems 7–12, then Part 9 (the budget plan), then print · about 50 minutes" }];
+  const DAYS = [{ n: 1, parts: [["p1"], ["p2"], ["p3"], ["p4"], ["p5"]], label: "Meet the money experts, then Parts 1–5 (vocabulary) · about 50 minutes", min: 50, short: "Money experts + Parts 1–5", show: ["#day-1", "#experts", "#p1", "#p2", "#p3", "#p4", "#p5"] },
+    { n: 2, parts: [["p6"], ["p8"]], label: "Parts 6–7 (fill in the blanks and concept practice) · about 50 minutes", min: 50, short: "Parts 6–7", show: ["#day-2", "#p6", "#p8"] },
+    { n: 3, parts: [["p9", 0, 6]], label: "Part 8, problems 1–6 (paychecks, budget, loans, taxes, simple interest) · about 37 minutes", min: 37, short: "Part 8, problems 1–6", show: ["#day-3", "#p9"], hide: ["#day-4", ...[6, 7, 8, 9, 10, 11].map((k) => `#row-p9-${k}`)] },
+    { n: 4, parts: [["p9", 6, 12], ["p10"]], label: "Part 8, problems 7–12, then Part 9 (the budget plan), then print · about 50 minutes", min: 50, short: "Part 8, problems 7–12 + Part 9, then print", show: ["#p9", "#p10", "#p11"], hide: [...[0, 1, 2, 3, 4, 5].map((k) => `#row-p9-${k}`)] }];
   const dayHTML = (d) => `<div class="day-bar" id="day-${d.n}"><strong>📅 Day ${d.n} of 4:</strong> ${d.label} <span class="day-count" id="dayc-${d.n}"></span></div>`;
   function dayCounts() {
     const P = partList(), isDone = (id) => (id === "p10" ? BUDF.some(([k]) => filled((S.bud || {})[k])) : filled(S.a[id]));
     DAYS.forEach((d) => { const ids = d.parts.flatMap(([pid, a, b]) => { const x = P.find((q) => q.id === pid); return x ? x.ids.slice(a || 0, b == null ? undefined : b) : []; });
       const tot = ids.length, done = ids.filter(isDone).length;
       const el = $(`dayc-${d.n}`); if (el) el.innerHTML = done >= tot ? `· ✅ all ${tot} done` : `· ${done} of ${tot} done`;
+      const pk = $(`pickc-${d.n}`); if (pk) pk.textContent = done >= tot ? `✅ all ${tot} done` : `${done} of ${tot} done`;
       const bar = $(`day-${d.n}`); if (bar) bar.classList.toggle("done", done >= tot); });
   }
+  // ---------- one page per day: the main page has the day picker; #day1 … #day4 show only that day's work ----------
+  const dayOfPart = (pid) => { const d = DAYS.find((x) => x.parts.some(([p]) => p === pid)); return d ? d.n : 1; };
+  const viewNow = () => { const m = /^#day([1-4])$/.exec(location.hash || ""); return m ? Number(m[1]) : 0; };
+  function renderPicker() {
+    const v = viewNow(), el = $("dayPick"); if (!el) return;
+    el.innerHTML = `<p class="day-pick-h">📅 <strong>Which day are you working on?</strong> Pick your day to open its page.</p><div class="day-pick-row">
+      <a class="day-pick-btn home${v === 0 ? " on" : ""}" href="#"><strong>🏠 Start here</strong><span>Directions, accommodations, what's next after QLS</span></a>
+      ${DAYS.map((d) => `<a class="day-pick-btn${v === d.n ? " on" : ""}" href="#day${d.n}"><strong>Day ${d.n}</strong><span>${esc(d.short)}</span><span class="muted">about ${d.min} minutes</span><span class="pick-count" id="pickc-${d.n}"></span></a>`).join("")}</div>`;
+  }
+  function applyView(scroll) {
+    const v = viewNow(), D = DAYS[v - 1];
+    let st = $("dayStyle"); if (!st) { st = document.createElement("style"); st.id = "dayStyle"; document.head.appendChild(st); }
+    st.textContent = !D ? `#guide > :not(#acc){display:none!important}`
+      : `#intro{display:none!important}#guide > :not(${D.show.join(",")}){display:none!important}${(D.hide || []).length ? `${D.hide.join(",")}{display:none!important}` : ""}@media print{#intro{display:block!important}}`;
+    renderPicker(); dayCounts();
+    const nx = $("dayNext");
+    if (nx) nx.innerHTML = !D ? `<a class="btn primary" href="#day1">Start Day 1 →</a>`
+      : `${D.n > 1 ? `<a class="btn" href="#day${D.n - 1}">← Day ${D.n - 1}</a>` : `<a class="btn" href="#">← Start here</a>`} ${D.n < 4 ? `<a class="btn primary" href="#day${D.n + 1}">Done for today? Next time: Day ${D.n + 1} →</a>` : ""} <a class="btn ghost" href="#top-of-page" data-top>↑ Back to top</a>`;
+    document.title = (D ? `Day ${D.n} · ` : "") + "Multimillionaire Journey Final: Study Guide";
+    if (scroll) window.scrollTo({ top: 0 });
+  }
+  window.addEventListener("hashchange", () => { if (/^#day[1-4]$|^#?$/.test(location.hash)) applyView(true); });
+  document.addEventListener("click", (e) => {
+    const top = e.target.closest("[data-top]"); if (top) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    // a part link on the main page opens that part's day, then jumps to the part
+    const a = e.target.closest("#toc a[href^='#p']"); if (!a) return;
+    e.preventDefault(); const pid = a.getAttribute("href").slice(1), d = dayOfPart(pid);
+    if (viewNow() !== d) location.hash = `#day${d}`;
+    setTimeout(() => { const el = $(pid); if (el) el.scrollIntoView({ block: "start" }); }, 60);
+  });
   // read-aloud: a 🔊 button on every problem (Spanish voice when the page is in Spanish)
   const canSpeak = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   if (canSpeak()) speechSynthesis.getVoices();
@@ -501,7 +532,7 @@
     else if (t.id === "resetAll") { if (confirm("Clear all your answers and start over?")) { S = { a: {}, ok: {}, seed: {} }; save(); render(); } }
   });
 
-  render(); applyBig();
+  render(); applyBig(); applyView(false);
   { let t = 0; addSpeak(); new MutationObserver(() => { clearTimeout(t); t = setTimeout(addSpeak, 120); }).observe($("guide"), { childList: true, subtree: true }); }
   // the TI-84-style calculator from the final exam
   if (window.QLSCalc) window.QLSCalc.setAvailable(true);
