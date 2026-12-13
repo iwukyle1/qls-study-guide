@@ -19,7 +19,7 @@
   const KEY = "qls-study-guide";
   let S = {};
   try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
-  S.a = S.a || {}; S.ok = S.ok || {}; S.seed = S.seed || {};
+  S.a = S.a || {}; S.ok = S.ok || {}; S.seed = S.seed || {}; S.rev = S.rev || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
 
   // ---------- Parts 1-5: matching ----------
@@ -238,9 +238,78 @@
       <div class="row-actions"><button class="btn" type="button" id="budCheck">Check my budget</button><button class="btn ghost small" type="button" id="budShow">Show one that works</button>${FBTN}</div><div id="budFb"></div></section>`;
   }
 
+  // accommodations: on the study guide every student may choose them (not fewer questions or fewer answer choices)
+  const applyBig = () => document.body.classList.toggle("big-text", !!S.big);
+  function accHTML() {
+    return `<section class="card acc-box" id="acc"><h2>♿ Accommodations for the study guide</h2>
+      <p>On the study guide, <strong>anyone</strong> can turn these on:</p>
+      <label class="acc-opt"><input type="checkbox" id="accFm"${S.iep ? " checked" : ""}> Show the formula on each calculation problem</label>
+      <label class="acc-opt"><input type="checkbox" id="accBig"${S.big ? " checked" : ""}> Bigger text</label>
+      <p class="small muted">The study guide has no time limit and unlimited checks, so extra time, breaks and extra checks are already built in.</p>
+      <div class="notice"><p><strong>On the final exam, only students with an IEP or 504 plan get accommodations.</strong> If you want them, tell your teacher ahead of time.</p>
+      <p><strong>Want to take the final in a separate room or setting?</strong> Tell your teacher right away, in person or by email.</p></div></section>`;
+  }
+  // the four experts from the final: a short video or sound bite of each one's general philosophy
+  const EXPERTS = [
+    ["Warren Buffett", "Video, about 3 minutes (CNBC Buffett Archive, 2008)", "Buy a low-cost S&P 500 index fund, keep adding to it, and hold it for the long run.", "https://buffett.cnbc.com/video/2008/05/03/morning-session---2008-berkshire-hathaway-annual-meeting.html?&start=8543&end=8753"],
+    ["Dave Ramsey", "Video, about 8 minutes (The Ramsey Show)", "The 7 Baby Steps: live on a budget, get out of debt, build an emergency fund, then invest 15% for retirement.", "https://www.youtube.com/watch?v=OO25TrVo_dU"],
+    ["Suze Orman", "Podcast audio (Suze Orman's Women & Money)", "Build an emergency fund of 8 to 12 months before anything else: it's security and peace of mind.", "https://www.suzeorman.com/blog/podcast-episode-the-greatest-financial-lesson-of-life/"],
+    ["Ric Edelman", "Videos (his YouTube channel)", "Start saving early, put money in your 401(k), diversify across many investments, and rebalance.", "https://www.youtube.com/@RicEdelman"]];
+  function expertsHTML() {
+    return `<section class="card experts" id="experts"><h2>🎧 Meet the money experts</h2>
+      <p>Before you start, watch or listen to the four experts from the final explain how they think about money.</p>
+      <ul class="expert-list">${EXPERTS.map(([who, kind, idea, url]) => `<li><a href="${url}" target="_blank" rel="noopener"><strong>${who}</strong></a> <span class="muted small">${kind}</span><br>${idea}</li>`).join("")}</ul>
+      <p class="small muted">Links open in a new tab. If one is blocked on your school device, ask your teacher.</p></section>`;
+  }
+  function finCount() {
+    const P = partList(), tot = P.reduce((t, x) => t + x.ids.length, 0), done = P.reduce((t, x) => t + x.done, 0);
+    return `<strong>${done} of ${tot}</strong> problems done.${done < tot ? ` Problems left: ${P.filter((x) => x.done < x.ids.length).map((x) => `${esc(x.title.replace(/:.*/, ""))} (${x.ids.length - x.done})`).join(", ")}.` : " 🎉 Every problem is done!"}`;
+  }
+  function finishHTML() {
+    return `<section class="card" id="p11"><h2>Finish: print your study guide</h2>
+      <p>The study guide is graded on <strong>completion, not accuracy</strong>: try every problem. When you're finished, print it (or save it as a PDF) and turn it in, just like the final.</p>
+      <p id="finCount">${finCount()}</p>
+      <div class="id-row"><label>Student ID <input id="sgId" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriod" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div>
+      <div class="row-actions"><button class="btn" type="button" id="printGuide">🖨️ Print my study guide</button></div>
+      <p>Please ask your teacher if you have any questions.</p>
+      <p class="wish">🍀 Best wishes on your final exam!</p></section>`;
+  }
+  function printGuide() {
+    if (!S.sgId) { const el = $("sgId"); if (el) { el.focus(); el.classList.add("need"); } alert("Type your student ID first."); return; }
+    const P = partList(), tot = P.reduce((t, x) => t + x.ids.length, 0), done = P.reduce((t, x) => t + x.done, 0), right = P.reduce((t, x) => t + x.right, 0);
+    const shown = Object.keys(S.rev || {});
+    const ans = (id) => {
+      if (id === "p10") { const v = budVals(); return BUDF.some(([k]) => filled((S.bud || {})[k])) ? BUDF.map(([k, lab]) => `${esc(lab.replace(/^\S+\s/, ""))} ${money(v[k])}`).join(" · ") + ` (total ${money(r2(Object.values(v).reduce((a, b) => a + b, 0)))})` : "<em>blank</em>"; }
+      const v = S.a[id]; if (!filled(v)) return "<em>blank</em>";
+      if (id.startsWith("p8-")) { const m = MC[Number(id.split("-")[1])]; return `${"ABCD"[Number(v)]}) ${esc(m[1][Number(v)])}`; }
+      const pid = id.split("-")[0], P2 = MATCH.find((x) => x.id === pid);
+      if (P2) return `${esc(v)}: ${esc(P2.defs[v] || "")}`;
+      return esc(v);
+    };
+    const q = (id) => {
+      const [pid, k] = id.split("-"); const P2 = MATCH.find((x) => x.id === pid);
+      if (P2) return esc(P2.rows[Number(k)][0]);
+      if (pid === "p6") return esc(BLANKS[Number(k)][0]);
+      if (pid === "p8") return esc(MC[Number(k)][0]);
+      if (pid === "p9") return esc(CALC[Number(k)].title);
+      return "Budget plan";
+    };
+    let n = 0;
+    const h = `<div class="ps-head"><h1>The Multimillionaire Journey: Study Guide</h1>
+      <p><strong>Student ID:</strong> ${esc(S.sgId)} · <strong>Period:</strong> ${esc(S.sgPeriod || "____")} · <strong>Printed:</strong> ${new Date().toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
+      <p class="ps-big"><strong>Completion: ${done} of ${tot} problems (${Math.round(done / tot * 100)}%)</strong> · graded on completion, not accuracy · ${right} checked correct</p>
+      ${shown.length ? `<p class="small"><strong>Answers shown:</strong> ${shown.length} time${shown.length === 1 ? "" : "s"} (Show answers, Show me how, or Show one that works)</p>` : ""}
+      ${S.iep || S.big ? `<p class="small"><strong>Accommodations used:</strong> ${[S.iep ? "formula on each problem" : "", S.big ? "bigger text" : ""].filter(Boolean).join(", ")}</p>` : ""}</div>
+      <table class="ps-sum"><tr><th>Part</th><th>Done</th></tr>${P.map((x) => `<tr><td>${esc(x.title)}</td><td>${x.done} of ${x.ids.length}</td></tr>`).join("")}</table>
+      ${P.map((x) => `<h3>${esc(x.title)}</h3><table class="ps-table">${x.ids.map((id) => `<tr><td class="ps-n">${++n}.</td><td>${q(id)}</td><td>${ans(id)}</td></tr>`).join("")}</table>`).join("")}`;
+    let ps = $("printSheet"); if (!ps) { ps = document.createElement("div"); ps.id = "printSheet"; document.body.appendChild(ps); }
+    ps.innerHTML = h; document.body.classList.add("printing-sheet");
+    const done2 = () => { document.body.classList.remove("printing-sheet"); window.removeEventListener("afterprint", done2); };
+    window.addEventListener("afterprint", done2); window.print(); setTimeout(done2, 1500);
+  }
   function render() {
     n = 0;
-    const html = MATCH.map(matchHTML).join("") + blanksHTML() + mcHTML() + calcHTML() + budHTML();
+    const html = accHTML() + expertsHTML() + MATCH.map(matchHTML).join("") + blanksHTML() + mcHTML() + calcHTML() + budHTML() + finishHTML();
     $("guide").innerHTML = html;
     $("toc").innerHTML = [["p1", "1 Paychecks"], ["p2", "2 Taxes"], ["p3", "3 Loans"], ["p4", "4 Stats"], ["p5", "5 Investing"], ["p6", "6 Blanks"], ["p8", "7 Concepts"], ["p9", "8 Calculations"], ["p10", "9 Budget"]].map(([id, t]) => `<a href="#${id}" id="toc-${id}">${t}</a>`).join("");
     budTotal(); progress();
@@ -253,11 +322,23 @@
     mk.innerHTML = st === true ? '<span class="ok">✓</span>' : st === false ? '<span class="no">✗</span>' : "";
     if (row && row.tagName === "TR") row.className = st === true ? "right" : st === false ? "wrong" : "";
   }
+  // graded on completion: every problem the student tried (any answer), part by part
+  const filled = (v) => v != null && String(v).trim() !== "";
+  function partList() {
+    const L = MATCH.map((P) => ({ id: P.id, title: P.title, ids: P.rows.map((_, k) => `${P.id}-${k}`) }));
+    L.push({ id: "p6", title: "Part 6: Fill in the blanks", ids: BLANKS.map((_, k) => `p6-${k}`) });
+    L.push({ id: "p8", title: "Part 7: Concept practice", ids: MC.map((_, k) => `p8-${k}`) });
+    L.push({ id: "p9", title: "Part 8: Calculation practice", ids: CALC.map((_, k) => `p9-${k}`) });
+    L.push({ id: "p10", title: "Part 9: Budget plan practice", ids: ["p10"] });
+    L.forEach((x) => { x.done = x.ids.filter((id) => (id === "p10" ? BUDF.some(([k]) => filled((S.bud || {})[k])) : filled(S.a[id]))).length; x.right = x.ids.filter((id) => S.ok[id] === true).length; });
+    return L;
+  }
   function progress() {
     const total = MATCH.reduce((t, P) => t + P.rows.length, 0) + BLANKS.length + MC.length + CALC.length + 1;
-    const got = Object.values(S.ok).filter((x) => x === true).length;
-    $("progText").textContent = `${got} of ${total} correct`;
-    $("progBar").style.width = `${Math.round(got / total * 100)}%`;
+    const got = Object.values(S.ok).filter((x) => x === true).length, tried = partList().reduce((t, x) => t + x.done, 0);
+    $("progText").textContent = `${tried} of ${total} done · ${got} correct`;
+    $("progBar").style.width = `${Math.round(tried / total * 100)}%`;
+    if ($("finCount")) $("finCount").innerHTML = finCount();
     const doneP = (pre, cnt) => { let c = 0; for (let k = 0; k < cnt; k++) if (S.ok[`${pre}-${k}`] === true) c++; return c === cnt; };
     MATCH.forEach((P) => { const a = $(`toc-${P.id}`); if (a) a.classList.toggle("done", doneP(P.id, P.rows.length)); });
     [["p6", BLANKS.length], ["p8", MC.length], ["p9", CALC.length]].forEach(([p, c]) => { const a = $(`toc-${p}`); if (a) a.classList.toggle("done", doneP(p, c)); });
@@ -274,6 +355,7 @@
       P.rows.forEach(([, ans], k) => { const id = `${pid}-${k}`; tot++; if (reveal) { S.a[id] = ans; const sel = document.querySelector(`select[data-id="${id}"]`); if (sel) sel.value = ans; }
         const v = S.a[id] || ""; S.ok[id] = v ? v === ans : undefined; if (S.ok[id]) ok++; paint(id); });
     }
+    if (reveal) S.rev[pid] = Date.now();
     $(`res-${pid}`).innerHTML = reveal ? "Answers filled in. Cover them up and try again!" : `<strong>${ok} of ${tot}</strong> correct.${ok < tot ? " Fix the ✗ rows and check again." : " 🎉 All correct!"}`;
     save(); progress();
   }
@@ -330,15 +412,17 @@
   }
 
   document.addEventListener("change", (e) => {
-    if (e.target.id === "iepFm") { S.iep = e.target.checked; save(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    if (e.target.id === "iepFm" || e.target.id === "accFm") { S.iep = e.target.checked; save(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    if (e.target.id === "accBig") { S.big = e.target.checked; save(); applyBig(); return; }
+    if (e.target.id === "sgId" || e.target.id === "sgPeriod") { S[e.target.id] = e.target.value.trim(); save(); return; }
     const id = e.target.dataset.id; if (!id) return;
     S.a[id] = e.target.value; if (!id.startsWith("p8") && !id.startsWith("p9")) { S.ok[id] = undefined; paint(id); }
-    save();
+    save(); progress();
   });
   document.addEventListener("input", (e) => {
     const id = e.target.dataset.id;
-    if (id && id.startsWith("p9")) { S.a[id] = e.target.value; save(); }
-    const b = e.target.dataset.bud; if (b) { S.bud = S.bud || {}; S.bud[b] = e.target.value; save(); budTotal(); }
+    if (id && id.startsWith("p9")) { S.a[id] = e.target.value; save(); progress(); }
+    const b = e.target.dataset.bud; if (b) { S.bud = S.bud || {}; S.bud[b] = e.target.value; save(); budTotal(); progress(); }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("fsModal") && !$("fsModal").hidden) $("fsModal").hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.id && e.target.dataset.id.startsWith("p9")) checkCalc(Number(e.target.dataset.id.split("-")[1])); });
@@ -351,7 +435,7 @@
     else if (t.dataset.showpart) checkPart(t.dataset.showpart, true);
     else if (t.dataset.checkmc) checkMC(Number(t.dataset.checkmc));
     else if (t.dataset.checkcalc) checkCalc(Number(t.dataset.checkcalc));
-    else if (t.dataset.howcalc) howCalc(Number(t.dataset.howcalc));
+    else if (t.dataset.howcalc) { S.rev[`p9-${t.dataset.howcalc}`] = Date.now(); save(); howCalc(Number(t.dataset.howcalc)); }
     else if (t.dataset.newcalc || t.dataset.resetcalc) {
       const k = Number(t.dataset.newcalc || t.dataset.resetcalc), id = `p9-${k}`;
       S.seed[id] = t.dataset.newcalc ? Math.floor(Math.random() * 1e9) + 1 : 0; S.a[id] = ""; delete S.ok[id];
@@ -359,11 +443,12 @@
       const inp = document.querySelector(`input[data-id="${id}"]`); if (inp) inp.focus();
     }
     else if (t.id === "budCheck") checkBud();
-    else if (t.id === "budShow") showBud();
+    else if (t.id === "budShow") { S.rev.p10 = Date.now(); showBud(); }
+    else if (t.id === "printGuide") printGuide();
     else if (t.id === "resetAll") { if (confirm("Clear all your answers and start over?")) { S = { a: {}, ok: {}, seed: {} }; save(); render(); } }
   });
 
-  render();
+  render(); applyBig();
   // the TI-84-style calculator from the final exam
   if (window.QLSCalc) window.QLSCalc.setAvailable(true);
 })();
