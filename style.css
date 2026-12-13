@@ -153,3 +153,8 @@ body.zoomed > header, body.zoomed > main, body.zoomed > footer { zoom: var(--pag
 .expert-list { padding-left: 18px; }
 .expert-list li { margin: 8px 0; }
 @media print { .experts { display: none; } }
+.day-bar { margin: 18px 0 6px; padding: 10px 14px; border-radius: 10px; background: #eef2ff; border: 2px solid #6366f1; font-size: 1.02rem; }
+.day-bar.done { background: #f0fdf4; border-color: #16a34a; }
+.speak-btn { border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; padding: 0 6px; margin-right: 6px; font-size: .95rem; line-height: 1.6; vertical-align: middle; }
+.speak-btn.on { background: #fde68a; }
+@media print { .day-bar, .speak-btn { display: none !important; } }
