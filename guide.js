@@ -322,7 +322,8 @@
     renderPicker(); dayCounts();
     const nx = $("dayNext");
     if (nx) nx.innerHTML = !D ? `<a class="btn primary" href="#day1">Start Day 1 →</a>`
-      : `${D.n > 1 ? `<a class="btn" href="#day${D.n - 1}">← Day ${D.n - 1}</a>` : `<a class="btn" href="#">← Start here</a>`} ${D.n < 4 ? `<a class="btn primary" href="#day${D.n + 1}">Done for today? Next time: Day ${D.n + 1} →</a>` : ""} <a class="btn ghost" href="#top-of-page" data-top>↑ Back to top</a>`;
+      : `<div class="day-print"><strong>🖨️ Print today's work</strong> (Day ${D.n} only)<div class="id-row"><label>Student ID <input id="sgIdD" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriodD" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div><button class="btn" type="button" data-printday="${D.n}">🖨️ Print Day ${D.n}</button></div>
+        ${D.n > 1 ? `<a class="btn" href="#day${D.n - 1}">← Day ${D.n - 1}</a>` : `<a class="btn" href="#">← Start here</a>`} ${D.n < 4 ? `<a class="btn primary" href="#day${D.n + 1}">Done for today? Next time: Day ${D.n + 1} →</a>` : ""} <a class="btn ghost" href="#top-of-page" data-top>↑ Back to top</a>`;
     document.title = (D ? `Day ${D.n} · ` : "") + "Multimillionaire Journey Final: Study Guide";
     if (scroll) window.scrollTo({ top: 0 });
   }
@@ -377,9 +378,14 @@
       <p>Please ask your teacher if you have any questions.</p>
       <p class="wish">🍀 Best wishes on your final exam!</p></section>`;
   }
-  function printGuide() {
-    if (!S.sgId) { const el = $("sgId"); if (el) { el.focus(); el.classList.add("need"); } alert("Type your student ID first."); return; }
-    const P = partList(), tot = P.reduce((t, x) => t + x.ids.length, 0), done = P.reduce((t, x) => t + x.done, 0), right = P.reduce((t, x) => t + x.right, 0);
+  function printGuide(day) {
+    if (!S.sgId) { const el = $(day ? "sgIdD" : "sgId"); if (el) { el.focus(); el.classList.add("need"); } alert("Type your student ID first."); return; }
+    const isDoneId = (id) => (id === "p10" ? BUDF.some(([k]) => filled((S.bud || {})[k])) : filled(S.a[id]));
+    const D = day ? DAYS[day - 1] : null, ALL = partList();
+    // one day: only that day's parts (Day 3 and Day 4 split Part 8 between them)
+    const P = !D ? ALL : D.parts.map(([pid, a, b]) => { const x = ALL.find((y) => y.id === pid); if (!x) return null; const ids = x.ids.slice(a || 0, b == null ? undefined : b);
+      return { id: x.id, title: x.title + (a != null && (a > 0 || b < x.ids.length) ? ` (problems ${a + 1}–${b})` : ""), ids, done: ids.filter(isDoneId).length, right: ids.filter((id) => S.ok[id] === true).length }; }).filter(Boolean);
+    const tot = P.reduce((t, x) => t + x.ids.length, 0), done = P.reduce((t, x) => t + x.done, 0), right = P.reduce((t, x) => t + x.right, 0);
     const shown = Object.keys(S.rev || {});
     const ans = (id) => {
       if (id === "p10") { const v = budVals(); return BUDF.some(([k]) => filled((S.bud || {})[k])) ? BUDF.map(([k, lab]) => `${esc(lab.replace(/^\S+\s/, ""))} ${money(v[k])}`).join(" · ") + ` (total ${money(r2(Object.values(v).reduce((a, b) => a + b, 0)))})` : "<em>blank</em>"; }
@@ -398,9 +404,9 @@
       return "Budget plan";
     };
     let n = 0;
-    const h = `<div class="ps-head"><h1>The Multimillionaire Journey: Study Guide</h1>
+    const h = `<div class="ps-head"><h1>The Multimillionaire Journey: Study Guide${D ? ` · Day ${D.n} of 4` : ""}</h1>${D ? `<p><strong>${esc(D.short)}</strong></p>` : ""}
       <p><strong>Student ID:</strong> ${esc(S.sgId)} · <strong>Period:</strong> ${esc(S.sgPeriod || "____")} · <strong>Printed:</strong> ${new Date().toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
-      <p class="ps-big"><strong>Completion: ${done} of ${tot} problems (${Math.round(done / tot * 100)}%)</strong> · graded on completion, not accuracy · ${right} checked correct</p>
+      <p class="ps-big"><strong>${D ? `Day ${D.n} completion` : "Completion"}: ${done} of ${tot} problems (${Math.round(done / tot * 100)}%)</strong> · graded on completion, not accuracy · ${right} checked correct</p>
       ${shown.length ? `<p class="small"><strong>Answers shown:</strong> ${shown.length} time${shown.length === 1 ? "" : "s"} (Show answers, Show me how, or Show one that works)</p>` : ""}
       ${S.iep || S.big ? `<p class="small"><strong>Accommodations used:</strong> ${[S.iep ? "formula on each problem" : "", S.big ? "bigger text" : ""].filter(Boolean).join(", ")}</p>` : ""}</div>
       <table class="ps-sum"><tr><th>Part</th><th>Done</th></tr>${P.map((x) => `<tr><td>${esc(x.title)}</td><td>${x.done} of ${x.ids.length}</td></tr>`).join("")}</table>
@@ -519,6 +525,7 @@
     if (e.target.id === "iepFm" || e.target.id === "accFm") { S.iep = e.target.checked; save(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
     if (e.target.id === "accBig") { S.big = e.target.checked; save(); applyBig(); return; }
     if (e.target.id === "sgId" || e.target.id === "sgPeriod") { S[e.target.id] = e.target.value.trim(); save(); return; }
+    if (e.target.id === "sgIdD" || e.target.id === "sgPeriodD") { const k = e.target.id.slice(0, -1); S[k] = e.target.value.trim(); save(); if ($(k)) $(k).value = S[k]; return; }
     const id = e.target.dataset.id; if (!id) return;
     S.a[id] = e.target.value; if (!id.startsWith("p8") && !id.startsWith("p9")) { S.ok[id] = undefined; paint(id); }
     save(); progress();
@@ -550,6 +557,7 @@
     else if (t.id === "budCheck") checkBud();
     else if (t.id === "budShow") { S.rev.p10 = Date.now(); showBud(); }
     else if (t.id === "printGuide") printGuide();
+    else if (t.dataset && t.dataset.printday) printGuide(Number(t.dataset.printday));
     else if (t.id === "resetAll") { if (confirm("Clear all your answers and start over?")) { S = { a: {}, ok: {}, seed: {} }; save(); render(); } }
   });
 
