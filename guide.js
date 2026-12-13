@@ -254,10 +254,10 @@
     ["Warren Buffett", "Video, about 3 minutes (CNBC Buffett Archive, 2008)", "Buy a low-cost S&P 500 index fund, keep adding to it, and hold it for the long run.", "https://buffett.cnbc.com/video/2008/05/03/morning-session---2008-berkshire-hathaway-annual-meeting.html?&start=8543&end=8753"],
     ["Dave Ramsey", "Video, about 8 minutes (The Ramsey Show)", "The 7 Baby Steps: live on a budget, get out of debt, build an emergency fund, then invest 15% for retirement.", "https://www.youtube.com/watch?v=OO25TrVo_dU"],
     ["Suze Orman", "Podcast audio (Suze Orman's Women & Money)", "Build an emergency fund of 8 to 12 months before anything else: it's security and peace of mind.", "https://www.suzeorman.com/blog/podcast-episode-the-greatest-financial-lesson-of-life/"],
-    ["Ric Edelman", "Videos (his YouTube channel)", "Start saving early, put money in your 401(k), diversify across many investments, and rebalance.", "https://www.youtube.com/@RicEdelman"]];
+    ["Ric Edelman", "Short article, about 3 minutes to read (his own column, 2016)", "Spread your money across many kinds of investments (asset allocation), then every so often sell a little of what went up and buy more of what went down to get back to your plan (rebalancing).", "https://www.rismedia.com/2016/02/27/key-essentials-to-long-term-investing-strategies"]];
   function expertsHTML() {
     return `<section class="card experts" id="experts"><h2>🎧 Meet the money experts</h2>
-      <p>Before you start, watch or listen to the four experts from the final explain how they think about money.</p>
+      <p>Before you start, watch, listen to, or read the four experts from the final explain how they think about money.</p>
       <ul class="expert-list">${EXPERTS.map(([who, kind, idea, url]) => `<li><a href="${url}" target="_blank" rel="noopener"><strong>${who}</strong></a> <span class="muted small">${kind}</span><br>${idea}</li>`).join("")}</ul>
       <p class="small muted">Links open in a new tab. If one is blocked on your school device, ask your teacher.</p></section>`;
   }
