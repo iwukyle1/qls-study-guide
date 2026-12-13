@@ -278,6 +278,7 @@
     { n: 4, parts: [["p9", 6, 12], ["p10"]], label: "Part 8, problems 7–12, then Part 9 (the budget plan), then print · about 50 minutes", min: 50, short: "Part 8, problems 7–12 + Part 9, then print", show: ["#p9", "#p10", "#p11"], hide: [...[0, 1, 2, 3, 4, 5].map((k) => `#row-p9-${k}`)] }];
   const dayHTML = (d) => `<div class="day-bar" id="day-${d.n}"><strong>📅 Day ${d.n} of 4:</strong> ${d.label} <span class="day-count" id="dayc-${d.n}"></span></div>`;
   function dayCounts() {
+    if (typeof renderFinMiss === "function") renderFinMiss();
     const P = partList(), isDone = (id) => (id === "p10" ? BUDF.some(([k]) => filled((S.bud || {})[k])) : filled(S.a[id]));
     DAYS.forEach((d) => { const ids = d.parts.flatMap(([pid, a, b]) => { const x = P.find((q) => q.id === pid); return x ? x.ids.slice(a || 0, b == null ? undefined : b) : []; });
       const tot = ids.length, done = ids.filter(isDone).length;
@@ -287,7 +288,17 @@
   }
   // ---------- one page per day: the main page has the day picker; #day1 … #day4 show only that day's work ----------
   const dayOfPart = (pid) => { const d = DAYS.find((x) => x.parts.some(([p]) => p === pid)); return d ? d.n : 1; };
-  const viewNow = () => { const m = /^#day([1-4])$/.exec(location.hash || ""); return m ? Number(m[1]) : 0; };
+  const viewNow = () => { if (location.hash === "#missing") return "m"; const m = /^#day([1-4])$/.exec(location.hash || ""); return m ? Number(m[1]) : 0; };
+  // what's still blank, part by part (the budget plan counts as one)
+  const isDoneId = (id) => (id === "p10" ? BUDF.some(([k]) => filled((S.bud || {})[k])) : filled(S.a[id]));
+  const missingByPart = () => partList().map((x) => ({ id: x.id, title: x.title, ids: x.ids.filter((id) => !isDoneId(id)) })).filter((x) => x.ids.length);
+  function renderFinMiss() {
+    const el = $("finMiss"); if (!el) return;
+    const M = missingByPart(), n = M.reduce((t, x) => t + x.ids.length, 0);
+    el.innerHTML = viewNow() === "m" ? `<p>🔎 <strong>Showing only your missing problems.</strong> Fill them in, then go back to everything.</p><a class="btn" href="#day4">Show everything</a>`
+      : !n ? `<p>✅ <strong>Every problem has an answer.</strong> You're ready to print.</p>`
+      : `<p>⚠️ <strong>${n} problem${n === 1 ? " is" : "s are"} still blank:</strong> ${M.map((x) => `${esc(x.title.split(":")[0])} (${x.ids.length})`).join(", ")}.</p><a class="btn primary" href="#missing">➡️ Show only my missing problems</a>`;
+  }
   function renderPicker() {
     const v = viewNow(), el = $("dayPick"); if (!el) return;
     el.innerHTML = `<p class="day-pick-h">📅 <strong>Which day are you working on?</strong> Pick your day to open its page.</p><div class="day-pick-row">
@@ -297,6 +308,15 @@
   function applyView(scroll) {
     const v = viewNow(), D = DAYS[v - 1];
     let st = $("dayStyle"); if (!st) { st = document.createElement("style"); st.id = "dayStyle"; document.head.appendChild(st); }
+    if (v === "m") { // one page with only the blank problems from every day, then the Finish section
+      const M = missingByPart(), cards = M.map((x) => `#${x.id}`).concat("#p11"), done = partList().flatMap((x) => x.ids.filter((id) => id !== "p10" && isDoneId(id)));
+      st.textContent = `#intro,.day-bar,.extras-head,.extras-head + p{display:none!important}#guide > :not(${cards.join(",")}){display:none!important}${done.length ? `${done.map((id) => `#row-${id}`).join(",")}{display:none!important}` : ""}`;
+      renderPicker(); dayCounts(); renderFinMiss();
+      const nx = $("dayNext"); if (nx) nx.innerHTML = `<a class="btn" href="#day4">← Back to Day 4</a> <a class="btn ghost" href="#top-of-page" data-top>↑ Back to top</a>`;
+      document.title = "Missing problems · Multimillionaire Journey Final: Study Guide";
+      if (scroll) window.scrollTo({ top: 0 });
+      return;
+    }
     st.textContent = !D ? `#guide > :not(#acc){display:none!important}`
       : `#intro{display:none!important}#guide > :not(${D.show.join(",")}){display:none!important}${(D.hide || []).length ? `${D.hide.join(",")}{display:none!important}` : ""}@media print{#intro{display:block!important}}`;
     renderPicker(); dayCounts();
@@ -306,7 +326,7 @@
     document.title = (D ? `Day ${D.n} · ` : "") + "Multimillionaire Journey Final: Study Guide";
     if (scroll) window.scrollTo({ top: 0 });
   }
-  window.addEventListener("hashchange", () => { if (/^#day[1-4]$|^#?$/.test(location.hash)) applyView(true); });
+  window.addEventListener("hashchange", () => { if (/^#day[1-4]$|^#?$|^#missing$/.test(location.hash)) applyView(true); });
   document.addEventListener("click", (e) => {
     const top = e.target.closest("[data-top]"); if (top) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     // a part link on the main page opens that part's day, then jumps to the part
@@ -351,6 +371,7 @@
     return `<section class="card" id="p11"><h2>Finish: print your study guide</h2>
       <p>The study guide is graded on <strong>completion, not accuracy</strong>: try every problem. When you're finished, print it (or save it as a PDF) and turn it in, just like the final.</p>
       <p id="finCount">${finCount()}</p>
+      <div id="finMiss" class="fin-miss"></div>
       <div class="id-row"><label>Student ID <input id="sgId" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriod" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div>
       <div class="row-actions"><button class="btn" type="button" id="printGuide">🖨️ Print my study guide</button></div>
       <p>Please ask your teacher if you have any questions.</p>
