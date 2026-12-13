@@ -115,3 +115,6 @@ body.zoomed > header, body.zoomed > main, body.zoomed > footer { zoom: var(--pag
 .howto ol { margin: 8px 0; padding-left: 22px; } .howto ul { margin: 4px 0; padding-left: 18px; } .howto li { margin: 3px 0; }
 .howto code { background: #e5edf8; padding: 0 4px; border-radius: 4px; }
 @media print { .howto { display: none; } }
+.fm-line { margin: 6px 0 2px; padding: 4px 10px; background: #fff8e1; border-left: 4px solid #f2b705; border-radius: 6px; font-size: .95rem; }
+.iep-toggle { display: block; margin: 6px 0 12px; padding: 8px 12px; background: #f4f0ff; border: 1px solid #d9cffb; border-radius: 8px; font-size: .93rem; cursor: pointer; }
+@media print { .iep-toggle { display: none; } }
