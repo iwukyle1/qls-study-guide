@@ -261,6 +261,45 @@
       <ul class="expert-list">${EXPERTS.map(([who, kind, idea, url]) => `<li><a href="${url}" target="_blank" rel="noopener"><strong>${who}</strong></a> <span class="muted small">${kind}</span><br>${idea}</li>`).join("")}</ul>
       <p class="small muted">Links open in a new tab. If one is blocked on your school device, ask your teacher.</p></section>`;
   }
+  // three class periods: where to stop each day
+  const DAYS = [{ n: 1, parts: ["p1", "p2", "p3", "p4", "p5"], label: "Parts 1–5 (vocabulary)" },
+    { n: 2, parts: ["p6", "p8"], label: "Parts 6–7 (fill in the blanks and concept practice)" },
+    { n: 3, parts: ["p9", "p10"], label: "Parts 8–9 (calculations and the budget plan), then print" }];
+  const dayHTML = (d) => `<div class="day-bar" id="day-${d.n}"><strong>📅 Day ${d.n} of 3:</strong> ${d.label} <span class="day-count" id="dayc-${d.n}"></span></div>`;
+  function dayCounts() {
+    const P = partList();
+    DAYS.forEach((d) => { const L = P.filter((x) => d.parts.includes(x.id)), tot = L.reduce((t, x) => t + x.ids.length, 0), done = L.reduce((t, x) => t + x.done, 0);
+      const el = $(`dayc-${d.n}`); if (el) el.innerHTML = done >= tot ? `· ✅ all ${tot} done` : `· ${done} of ${tot} done`;
+      const bar = $(`day-${d.n}`); if (bar) bar.classList.toggle("done", done >= tot); });
+  }
+  // read-aloud: a 🔊 button on every problem (Spanish voice when the page is in Spanish)
+  const canSpeak = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  if (canSpeak()) speechSynthesis.getVoices();
+  function sayText(el) {
+    const c = el.cloneNode(true);
+    c.querySelectorAll("select").forEach((x) => x.replaceWith(" blank "));
+    c.querySelectorAll("button, .row-actions, .fb, [id^='fb-'], .speak-btn, input").forEach((x) => x.remove());
+    return (c.innerText || c.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function speak(el, btn) {
+    if (!canSpeak() || !el) return;
+    const was = btn.classList.contains("on");
+    speechSynthesis.cancel(); document.querySelectorAll(".speak-btn.on").forEach((b) => b.classList.remove("on"));
+    if (was) return;
+    const u = new SpeechSynthesisUtterance(sayText(el)), es = !!(window.QLSLang && window.QLSLang.es);
+    const vs = speechSynthesis.getVoices().filter((v) => (es ? /^es/i.test(v.lang) : /^en[-_]US/i.test(v.lang)));
+    const v = vs.find((x) => x.default) || vs[0]; if (v) { u.voice = v; u.lang = v.lang; } else u.lang = es ? "es-US" : "en-US";
+    u.rate = 0.95; btn.classList.add("on"); u.onend = u.onerror = () => btn.classList.remove("on");
+    speechSynthesis.speak(u);
+  }
+  function addSpeak() {
+    if (!canSpeak()) return;
+    document.querySelectorAll('#guide [id^="row-"], #p10 > p:first-of-type').forEach((r) => {
+      const host = r.tagName === "TR" ? r.querySelector("td") : r;
+      if (!host || host.querySelector(":scope > .speak-btn")) return;
+      host.insertAdjacentHTML("afterbegin", `<button type="button" class="speak-btn" data-speak aria-label="Read this out loud" title="Read this out loud" translate="no">🔊</button>`);
+    });
+  }
   function finCount() {
     const P = partList(), tot = P.reduce((t, x) => t + x.ids.length, 0), done = P.reduce((t, x) => t + x.done, 0);
     return `<strong>${done} of ${tot}</strong> problems done.${done < tot ? ` Problems left: ${P.filter((x) => x.done < x.ids.length).map((x) => `${esc(x.title.replace(/:.*/, ""))} (${x.ids.length - x.done})`).join(", ")}.` : " 🎉 Every problem is done!"}`;
@@ -309,7 +348,7 @@
   }
   function render() {
     n = 0;
-    const html = accHTML() + expertsHTML() + MATCH.map(matchHTML).join("") + blanksHTML() + mcHTML() + calcHTML() + budHTML() + finishHTML();
+    const html = accHTML() + expertsHTML() + dayHTML(DAYS[0]) + MATCH.map(matchHTML).join("") + dayHTML(DAYS[1]) + blanksHTML() + mcHTML() + dayHTML(DAYS[2]) + calcHTML() + budHTML() + finishHTML();
     $("guide").innerHTML = html;
     $("toc").innerHTML = [["p1", "1 Paychecks"], ["p2", "2 Taxes"], ["p3", "3 Loans"], ["p4", "4 Stats"], ["p5", "5 Investing"], ["p6", "6 Blanks"], ["p8", "7 Concepts"], ["p9", "8 Calculations"], ["p10", "9 Budget"]].map(([id, t]) => `<a href="#${id}" id="toc-${id}">${t}</a>`).join("");
     budTotal(); progress();
@@ -339,6 +378,7 @@
     $("progText").textContent = `${tried} of ${total} done · ${got} correct`;
     $("progBar").style.width = `${Math.round(tried / total * 100)}%`;
     if ($("finCount")) $("finCount").innerHTML = finCount();
+    dayCounts();
     const doneP = (pre, cnt) => { let c = 0; for (let k = 0; k < cnt; k++) if (S.ok[`${pre}-${k}`] === true) c++; return c === cnt; };
     MATCH.forEach((P) => { const a = $(`toc-${P.id}`); if (a) a.classList.toggle("done", doneP(P.id, P.rows.length)); });
     [["p6", BLANKS.length], ["p8", MC.length], ["p9", CALC.length]].forEach(([p, c]) => { const a = $(`toc-${p}`); if (a) a.classList.toggle("done", doneP(p, c)); });
@@ -429,6 +469,7 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-ncdfhelp]") && window.QLSCalc && QLSCalc.ncdfHelp) { QLSCalc.ncdfHelp(); return; }
     if (e.target.closest("[data-fsheet]")) { showFsheet(); return; }
+    const sp = e.target.closest("[data-speak]"); if (sp) { speak(sp.closest('[id^="row-"], #p10 > p'), sp); return; }
     if (e.target.closest("[data-fclose]") || e.target.id === "fsModal") { $("fsModal").hidden = true; return; }
     const t = e.target.closest("button"); if (!t) return;
     if (t.dataset.checkpart) checkPart(t.dataset.checkpart, false);
@@ -449,6 +490,7 @@
   });
 
   render(); applyBig();
+  { let t = 0; addSpeak(); new MutationObserver(() => { clearTimeout(t); t = setTimeout(addSpeak, 120); }).observe($("guide"), { childList: true, subtree: true }); }
   // the TI-84-style calculator from the final exam
   if (window.QLSCalc) window.QLSCalc.setAvailable(true);
 })();
