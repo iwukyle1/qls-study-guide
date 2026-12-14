@@ -21,6 +21,17 @@
   try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
   S.a = S.a || {}; S.ok = S.ok || {}; S.seed = S.seed || {}; S.rev = S.rev || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+  // Dec 2026: Unit 7 days 7-10 (funds, diversification, fees, 401(k)) came off the study guide; move saved answers to the new numbering
+  if (!S.v2) {
+    const move = (pre, gone, letters) => { const A = {}, O = {}; let n = 0;
+      for (let k = 0; k < 40; k++) { const id = `${pre}-${k}`; if (gone.includes(k)) continue; const nid = `${pre}-${n++}`;
+        if (S.a[id] != null) A[nid] = letters ? (letters[S.a[id]] || "") : S.a[id]; if (S.ok[id] != null && (!letters || letters[S.a[id]])) O[nid] = S.ok[id]; }
+      Object.keys(S.a).filter((x) => x.startsWith(pre + "-")).forEach((x) => delete S.a[x]); Object.keys(S.ok).filter((x) => x.startsWith(pre + "-")).forEach((x) => delete S.ok[x]);
+      Object.assign(S.a, A); Object.assign(S.ok, O); };
+    move("p5", [6, 7, 8, 10], { B: "A", C: "B", D: "C", E: "D", F: "E", G: "F", I: "G", K: "H", M: "I", N: "J" });
+    move("p6", [8, 9]); move("p8", [18]);
+    S.v2 = 1; save();
+  }
 
   // ---------- Parts 1-5: matching ----------
   const MATCH = [
@@ -36,24 +47,22 @@
     { id: "p4", title: "Part 4: Statistics and data", rows: [
       ["Quantitative variable", "G"], ["Categorical variable", "D"], ["Mean", "B"], ["Standard deviation", "J"], ["Normal distribution", "F"], ["z-score", "I"], ["p-value", "C"], ["Correlation (r)", "H"], ["Slope", "E"], ["Residual", "A"], ["normalcdf", "K"]],
       defs: { A: "The actual value minus the predicted value", B: "The average: add up the values and divide by how many there are", C: "The chance of getting a result at least this extreme by luck alone", D: "A variable that sorts items into groups, like job title or department", E: "In ŷ = a + bx, the predicted change in y for each 1-unit increase in x", F: "A symmetric, bell-shaped distribution that follows the 68–95–99.7 rule", G: "A variable that is a number where finding an average makes sense", H: "A number from −1 to 1 that shows the strength and direction of a linear relationship", I: "How many standard deviations a value is above or below the mean", J: "How far the values typically are from the mean", K: "The calculator command that finds the area (the share of values) between a lower and upper bound in a Normal distribution" } },
-    { id: "p5", title: "Part 5: Investing, retirement and benefits", rows: [
-      ["Saving", "E"], ["Investing", "I"], ["Inflation", "B"], ["Growth factor", "G"], ["Exponential growth", "K"], ["Stock", "C"], ["Index fund (like an S&P 500 fund)", "L"], ["Diversification", "H"], ["Expense ratio (fund fee)", "J"], ["ROI (return on investment)", "F"], ["401(k)", "A"], ["Future value", "D"], ["Health insurance premium", "M"], ["Union contract", "N"]],
-      defs: { A: "A retirement account offered through your job, often with an employer match", B: "Prices rising over time, so each dollar buys less", C: "A small piece of ownership in one company", D: "What money or regular deposits will be worth later, after compound growth", E: "Keeping money safe and easy to reach, like in a savings account, with little growth", F: "Your gain or loss as a percent of what you paid", G: "The number you multiply by each period in exponential growth (1 + the rate)", H: "Spreading money across many investments to lower risk", I: "Buying things like stocks that can grow more over time but carry risk", J: "The yearly fee a fund charges, as a percent of your money", K: "Growth by the same percent each period, so it speeds up over time", L: "A low-cost fund that owns stocks in many companies, like the 500 large companies in the S&P 500", M: "The amount taken out of each paycheck to pay for your health insurance plan", N: "A written agreement between workers and an employer that sets pay, raises and benefits" } },
+    { id: "p5", title: "Part 5: Investing and benefits", rows: [
+      ["Saving", "D"], ["Investing", "G"], ["Inflation", "A"], ["Growth factor", "F"], ["Exponential growth", "H"], ["Stock", "B"], ["ROI (return on investment)", "E"], ["Future value", "C"], ["Health insurance premium", "I"], ["Union contract", "J"]],
+      defs: { A: "Prices rising over time, so each dollar buys less", B: "A small piece of ownership in one company", C: "What money or regular deposits will be worth later, after compound growth", D: "Keeping money safe and easy to reach, like in a savings account, with little growth", E: "Your gain or loss as a percent of what you paid", F: "The number you multiply by each period in exponential growth (1 + the rate)", G: "Buying things like stocks that can grow more over time but carry risk", H: "Growth by the same percent each period, so it speeds up over time", I: "The amount taken out of each paycheck to pay for your health insurance plan", J: "A written agreement between workers and an employer that sets pay, raises and benefits" } },
   ];
 
   // ---------- Part 6: fill in the blank ----------
-  const BANK = ["take-home pay", "marginal tax rate", "standard deduction", "collateral", "inflation", "compound interest", "residual", "z-score", "index fund", "diversification"];
+  const BANK = ["take-home pay", "marginal tax rate", "standard deduction", "collateral", "inflation", "compound interest", "residual", "z-score"];
   const BLANKS = [
     ["Build your budget with your ____, not your gross pay.", "take-home pay"],
     ["A raise never lowers your total pay, because your ____ applies only to the dollars in your highest tax bracket.", "marginal tax rate"],
     ["If your itemized deductions add up to less than the ____, take it instead of itemizing.", "standard deduction"],
     ["If you stop paying your car loan, the lender can take the car, because the car is the ____ for the loan.", "collateral"],
     ["Because of ____, money in a savings account earning 1% loses buying power when prices rise 2% a year.", "inflation"],
-    ["____ helps your 401(k) grow but makes credit card debt worse, because interest is added on top of interest.", "compound interest"],
+    ["____ helps your investments grow but makes credit card debt worse, because interest is added on top of interest.", "compound interest"],
     ["A coworker earns $3,000 more than the regression line predicts, so the ____ is +$3,000.", "residual"],
     ["A test score 2 standard deviations above the mean has a ____ of 2.", "z-score"],
-    ["Warren Buffett recommended that most people buy a low-cost S&P 500 ____.", "index fund"],
-    ["Owning many companies instead of one stock is called ____, and it lowers your risk.", "diversification"],
   ];
 
   // ---------- Part 8: concept practice (same order as the final) ----------
@@ -72,11 +81,10 @@
     ["Your monthly electric bill is approximately Normal with a mean of $120 and a standard deviation of $15. About what percent of months is your bill between $90 and $150?", ["68%", "95%", "99.7%", "50%"], 1, "$90 and $150 are 2 standard deviations below and above the mean, so about 95% (the 68–95–99.7 rule)."],
     ["For 25 cities, the correlation between hours of TV watched per week and average savings is r = −0.72. Which statement is correct?", ["There is a strong positive relationship", "Watching TV causes people to save less", "There is no relationship", "There is a fairly strong negative relationship, but it does not prove TV causes lower savings"], 3, "r = −0.72 is a fairly strong negative relationship. Correlation does not prove causation."],
     ["A company predicts salary from years of experience with ŷ = 32,000 + 1,800x. What does the slope mean?", ["Each extra year of experience predicts $1,800 more in salary", "The starting salary is $1,800", "Everyone earns $32,000", "Salary goes up 1,800% each year"], 0, "The slope, 1,800, is the predicted change in salary for each extra year."],
-    ["Which describes investing rather than saving?", ["Keeping cash in a checking account", "Putting money in a savings account at 0.5%", "Buying shares of an S&P 500 index fund for long-term growth", "Keeping cash in a drawer"], 2, "Buying an index fund puts money at some risk for more long-term growth."],
+    ["Which describes investing rather than saving?", ["Keeping cash in a checking account", "Putting money in a savings account at 0.5%", "Buying shares of stock for long-term growth", "Keeping cash in a drawer"], 2, "Buying stock puts money at some risk for more long-term growth."],
     ["A savings account earns 1% a year and inflation is 3% a year. Over time, the money in the account will…", ["Gain buying power", "Lose buying power", "Keep the same buying power", "Double"], 1, "Prices rise 3% while the money grows 1%, so it buys less over time."],
     ["The stock market has dropped more than 20% from its high, and investors are worried. What is this called?", ["A bull market", "A bear market", "A pay raise", "A bond fund"], 1, "A bear market is when stock prices fall 20% or more and investors are pessimistic. A bull market is the opposite: rising prices and optimism. Bear markets end, so keep investing."],
-    ["Which choice grows exponentially?", ["An index fund that grows 10% every year", "Adding $50 to a jar every year", "The same $100 deposit each month with no interest", "A side job that pays $500 a month"], 0, "Growing by the same percent each year is exponential; adding the same amount each time is linear."],
-    ["Why is owning stocks of many different companies (plus some bonds) usually less risky than putting all your money in one company's stock?", ["The government guarantees stocks", "Stocks of many companies only go up", "If one company does badly, it's only a small part of your money", "You pay no taxes on them"], 2, "That's diversification: losses in some investments are balanced by gains in others. Mixing stocks and bonds (asset allocation) spreads the risk even more."],
+    ["Which choice grows exponentially?", ["An investment that grows 10% every year", "Adding $50 to a jar every year", "The same $100 deposit each month with no interest", "A side job that pays $500 a month"], 0, "Growing by the same percent each year is exponential; adding the same amount each time is linear."],
     ["You own a bond that pays 4%. Interest rates fall, and new bonds now pay only 2%. What usually happens to the price of your 4% bond?", ["It goes down", "It goes up, because it pays more than new bonds", "It stays the same", "It drops to zero"], 1, "Bond prices and interest rates move in opposite directions. When rates fall, older bonds that pay more are worth more, so their prices rise."],
     // college-ready extras: skills from the Unit 1 and Unit 2 notes that MTH-120 and MTH-139 build on (not on the final)
     ["At one high school, 90 of 300 seniors took a personal finance class. At another, 60 of 120 seniors did. A student says, “More seniors took finance at the first school, so it's more popular there.” What's the better comparison?", ["Compare the counts: 90 is more than 60", "Compare the percents: 30% at the first school and 50% at the second, so it's more popular at the second", "You can't compare schools of different sizes", "Add the counts: 150 seniors took finance"], 1, "When groups are different sizes, compare percents (conditional distributions), not counts. 90 ÷ 300 = 30% and 60 ÷ 120 = 50%."],
@@ -87,7 +95,7 @@
     ["In that taste test, a simulation of guessing gives a p-value of 0.02. What should you conclude?", ["The result is statistically significant: there is pretty strong evidence she can tell them apart", "She is definitely guessing", "The p-value is too big to mean anything", "The p-value proves she will always be right"], 0, "A p-value below 0.05 is pretty strong evidence against the null hypothesis, so the result is statistically significant. It is strong evidence, not proof."],
     ["Based on a random sample of 45 app users, a researcher estimates an average of 8,000 steps a day. In her simulation, about 95% of the sample averages are between 7,600 and 8,400 steps. What is the margin of error?", ["8,000 steps", "800 steps", "45 steps", "400 steps"], 3, "The margin of error is how far the values are from the center: 8,400 − 8,000 = 400 steps. Because it comes from a sample, not every user, the estimate has a margin of error."],
   ];
-  const MC_FINAL = 20; // the first 20 concept questions match the final; the rest are college-ready extras
+  const MC_FINAL = 19; // the first 19 concept questions match the final; the rest are college-ready extras
 
   // ---------- Part 9: calculation practice (same order as the final) ----------
   // federal brackets for a single filer (STD and BR at the top of this file, from data.js)
