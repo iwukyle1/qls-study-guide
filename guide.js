@@ -260,14 +260,14 @@
   }
   // the four experts from the final: a short video or sound bite of each one's general philosophy
   const EXPERTS = [
-    ["Warren Buffett", "Video, about 2 minutes (CNBC, 2020 Berkshire Hathaway meeting)", "For most people, the best thing is to own a low-cost S&P 500 index fund and hold it for the long run.", "https://www.cnbc.com/video/2020/05/04/warren-buffett-investing-advice.html"],
+    ["Warren Buffett", "Video, about 2 minutes (CNBC, 2020 Berkshire Hathaway meeting)", "For most people, the best thing is to own a low-cost S&P 500 index fund and hold it for the long run.", "https://www.cnbc.com/video/2020/05/04/warren-buffett-investing-advice.html", "https://www.youtube.com/watch?v=VB76mPokgmM"],
     ["Dave Ramsey", "Video, about 8 minutes (The Ramsey Show)", "The 7 Baby Steps: live on a budget, get out of debt, build an emergency fund, then invest 15% for retirement.", "https://www.youtube.com/watch?v=OO25TrVo_dU"],
     ["Suze Orman", "Podcast audio (Suze Orman's Women & Money)", "Build an emergency fund of 8 to 12 months before anything else: it's security and peace of mind.", "https://www.suzeorman.com/blog/podcast-episode-the-greatest-financial-lesson-of-life/"],
     ["Ric Edelman", "Short article, about 3 minutes to read (his own column, 2016)", "Spread your money across many kinds of investments (asset allocation), then every so often sell a little of what went up and buy more of what went down to get back to your plan (rebalancing).", "https://www.rismedia.com/2016/02/27/key-essentials-to-long-term-investing-strategies"]];
   function expertsHTML() {
     return `<section class="card experts" id="experts"><h2>🎧 Meet the money experts</h2>
       <p>Before you start, watch, listen to, or read the four experts from the final explain how they think about money.</p>
-      <ul class="expert-list">${EXPERTS.map(([who, kind, idea, url]) => `<li><a href="${url}" target="_blank" rel="noopener"><strong>${who}</strong></a> <span class="muted small">${kind}</span><br>${idea}</li>`).join("")}</ul>
+      <ul class="expert-list">${EXPERTS.map(([who, kind, idea, url, alt]) => `<li><a href="${url}" target="_blank" rel="noopener"><strong>${who}</strong></a> <span class="muted small">${kind}</span><br>${idea}${alt ? `<br><span class="small">Won't play on your device? <a href="${alt}" target="_blank" rel="noopener">Try this YouTube clip instead</a> (Berkshire 2021 meeting).</span>` : ""}</li>`).join("")}</ul>
       <p class="small muted">Links open in a new tab. If one is blocked on your school device, ask your teacher.</p></section>`;
   }
   // four class periods (about 50, 50, 37 and 50 minutes): where to stop each day
