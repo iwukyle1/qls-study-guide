@@ -411,7 +411,7 @@
       ${S.iep || S.big ? `<p class="small"><strong>Accommodations used:</strong> ${[S.iep ? "formula on each problem" : "", S.big ? "bigger text" : ""].filter(Boolean).join(", ")}</p>` : ""}</div>
       <table class="ps-sum"><tr><th>Part</th><th>Done</th></tr>${P.map((x) => `<tr><td>${esc(x.title)}</td><td>${x.done} of ${x.ids.length}</td></tr>`).join("")}</table>
       ${P.map((x) => `<h3>${esc(x.title)}</h3><table class="ps-table">${x.ids.map((id) => `<tr><td class="ps-n">${++n}.</td><td>${q(id)}</td><td>${ans(id)}</td></tr>`).join("")}</table>`).join("")}`;
-    let ps = $("printSheet"); if (!ps) { ps = document.createElement("div"); ps.id = "printSheet"; document.body.appendChild(ps); }
+    let ps = $("printSheet"); if (!ps) { ps = document.createElement("div"); ps.id = "printSheet"; ps.className = "notranslate"; ps.setAttribute("translate", "no"); document.body.appendChild(ps); } // never sent to Google Translate (it has the student ID)
     ps.innerHTML = h; document.body.classList.add("printing-sheet");
     const done2 = () => { document.body.classList.remove("printing-sheet"); window.removeEventListener("afterprint", done2); };
     window.addEventListener("afterprint", done2); window.print(); setTimeout(done2, 1500);
