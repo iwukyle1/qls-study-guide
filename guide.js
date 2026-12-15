@@ -571,6 +571,32 @@
     else if (t.id === "resetAll") { if (confirm("Clear all your answers and start over?")) { S = { a: {}, ok: {}, seed: {} }; save(); render(); } }
   });
 
+  // save code: answers live only in this browser, so a code moves them to another device
+  {
+    const b64 = (u8) => { let s = ""; u8.forEach((c) => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+    const unb64 = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
+    const pipe = async (u8, tr) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(tr)).arrayBuffer());
+    const makeCode = async () => { const j = new TextEncoder().encode(JSON.stringify(S)); return window.CompressionStream ? "QLSG2-" + b64(await pipe(j, new CompressionStream("deflate-raw"))) : "QLSG1-" + b64(j); };
+    const readCode = async (code) => {
+      const m = String(code || "").replace(/\s+/g, "").match(/^QLSG([12])-(.+)$/); if (!m) throw new Error("bad");
+      let u = unb64(m[2]); if (m[1] === "2") u = await pipe(u, new DecompressionStream("deflate-raw"));
+      const o = JSON.parse(new TextDecoder().decode(u)); if (!o || typeof o !== "object" || !o.a) throw new Error("bad"); return o; };
+    const box = $("sgCode"), msg = $("sgMsg"), lmsg = $("sgLoadMsg");
+    const fill = async () => { try { if (box) box.value = await makeCode(); } catch (e) { /* ignore */ } };
+    const det = $("sgCodeBox"); if (det) det.addEventListener("toggle", () => { if (det.open) fill(); });
+    if ($("sgCopy")) $("sgCopy").addEventListener("click", async () => {
+      await fill();
+      try { await navigator.clipboard.writeText(box.value); } catch (e) { box.select(); try { document.execCommand("copy"); } catch (x) { /* ignore */ } }
+      if (msg) msg.textContent = "Copied! Now paste it into an email to yourself.";
+    });
+    if ($("sgLoadBtn")) $("sgLoadBtn").addEventListener("click", async () => {
+      try {
+        const o = await readCode($("sgLoad").value);
+        localStorage.setItem(KEY, JSON.stringify(o)); lmsg.textContent = "✅ Your answers are loaded."; lmsg.className = "small ok";
+        setTimeout(() => location.reload(), 600);
+      } catch (e) { lmsg.textContent = "That code didn't work. Copy the whole code and paste it again."; lmsg.className = "small error"; }
+    });
+  }
   render(); applyBig(); applyView(false);
   { let t = 0; addSpeak(); new MutationObserver(() => { clearTimeout(t); t = setTimeout(addSpeak, 120); }).observe($("guide"), { childList: true, subtree: true }); }
   // the TI-84-style calculator from the final exam
