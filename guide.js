@@ -332,7 +332,7 @@
     renderPicker(); dayCounts();
     const nx = $("dayNext");
     if (nx) nx.innerHTML = !D ? `<a class="btn primary" href="#day1">Start Day 1 →</a>`
-      : `${D.n === 4 ? "" : submitBox(`🖨️ Print Day ${D.n}`, `your Day ${D.n} work`, `<div class="day-print"><div class="id-row"><label>Student ID <input id="sgIdD" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriodD" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div><button class="btn primary" type="button" data-printday="${D.n}">🖨️ Print Day ${D.n}</button></div>`)}
+      : `${submitBox(`🖨️ Print Day ${D.n}`, `your Day ${D.n} work`, `<div class="day-print"><div class="id-row"><label>Student ID <input id="sgIdD" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriodD" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div><button class="btn primary" type="button" data-printday="${D.n}">🖨️ Print Day ${D.n}</button></div>`)}
         ${D.n > 1 ? `<a class="btn" href="#day${D.n - 1}">← Day ${D.n - 1}</a>` : `<a class="btn" href="#">← Start here</a>`} ${D.n < 4 ? `<a class="btn primary" href="#day${D.n + 1}">Go to Day ${D.n + 1} →</a>` : ""} <a class="btn ghost" href="#top-of-page" data-top>↑ Back to top</a>`;
     document.title = (D ? `Day ${D.n} · ` : "") + "Multimillionaire Journey Final: Study Guide";
     if (scroll) window.scrollTo({ top: 0 });
@@ -388,12 +388,10 @@
         <li><strong>Submit the PDF in Canvas:</strong> open the study guide assignment, tap <strong>Start Assignment</strong> (or <strong>Submit Assignment</strong>), upload your PDF, and tap <strong>Submit</strong>.</li>
       </ol>${inner}</div>`;
   function finishHTML() {
-    return `<section class="card" id="p11"><h2>Finish: print your study guide</h2>
-      <p>The study guide is graded on <strong>completion, not accuracy</strong>: try every problem. When you're finished, save the whole study guide as a PDF and submit it in Canvas, just like the final.</p>
+    return `<section class="card" id="p11"><h2>Finish: you're done with the study guide</h2>
+      <p>The study guide is graded on <strong>completion, not accuracy</strong>: try every problem. When you're finished, save your <strong>Day 4</strong> work as a PDF and submit it in Canvas (the orange box below).</p>
       <p id="finCount">${finCount()}</p>
       <div id="finMiss" class="fin-miss"></div>
-      ${submitBox("🖨️ Print my study guide", "your whole study guide", `<div class="id-row"><label>Student ID <input id="sgId" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriod" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div>
-      <div class="row-actions"><button class="btn primary" type="button" id="printGuide">🖨️ Print my study guide</button></div>`)}
       <p>Please ask your teacher if you have any questions.</p>
       <p class="wish">🍀 Best wishes on your final exam!</p></section>`;
   }
