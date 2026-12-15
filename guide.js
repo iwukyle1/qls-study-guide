@@ -332,7 +332,7 @@
     renderPicker(); dayCounts();
     const nx = $("dayNext");
     if (nx) nx.innerHTML = !D ? `<a class="btn primary" href="#day1">Start Day 1 →</a>`
-      : `<div class="day-print"><strong>🖨️ Print today's work</strong> (Day ${D.n} only)<div class="id-row"><label>Student ID <input id="sgIdD" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriodD" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div><button class="btn" type="button" data-printday="${D.n}">🖨️ Print Day ${D.n}</button></div>
+      : `${D.n === 4 ? "" : submitBox(`🖨️ Print Day ${D.n}`, `your Day ${D.n} work`, `<div class="day-print"><div class="id-row"><label>Student ID <input id="sgIdD" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriodD" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div><button class="btn primary" type="button" data-printday="${D.n}">🖨️ Print Day ${D.n}</button></div>`)}
         ${D.n > 1 ? `<a class="btn" href="#day${D.n - 1}">← Day ${D.n - 1}</a>` : `<a class="btn" href="#">← Start here</a>`} ${D.n < 4 ? `<a class="btn primary" href="#day${D.n + 1}">Go to Day ${D.n + 1} →</a>` : ""} <a class="btn ghost" href="#top-of-page" data-top>↑ Back to top</a>`;
     document.title = (D ? `Day ${D.n} · ` : "") + "Multimillionaire Journey Final: Study Guide";
     if (scroll) window.scrollTo({ top: 0 });
@@ -378,13 +378,22 @@
     const P = partList(), tot = P.reduce((t, x) => t + x.ids.length, 0), done = P.reduce((t, x) => t + x.done, 0);
     return `<strong>${done} of ${tot}</strong> problems done.${done < tot ? ` Problems left: ${P.filter((x) => x.done < x.ids.length).map((x) => `${esc(x.title.replace(/:.*/, ""))} (${x.ids.length - x.done})`).join(", ")}.` : " 🎉 Every problem is done!"}`;
   }
+  // required: save today's work as a PDF and submit it in Canvas (shown at the end of every day)
+  const submitBox = (btn, what, inner) => `<div class="sg-submit no-print" style="margin:14px 0;padding:12px 16px;border-radius:10px;background:#fff7ed;border:2px solid #ea580c;text-align:left">
+      <h3 style="margin:0 0 6px">📄 Required: save ${what} as a PDF and submit it in Canvas</h3>
+      <p style="margin:0 0 8px">The <strong>${btn}</strong> button makes a printout of ${what}. You <strong>must save it as a PDF and submit it in Canvas</strong> before you leave.</p>
+      <ol style="margin:0 0 10px 18px">
+        <li>Type your student ID and period, then tap <strong>${btn}</strong>.</li>
+        <li>In the print window, change <strong>Destination</strong> (or Printer) to <strong>Save as PDF</strong>, then tap <strong>Save</strong>. On an iPad, tap <strong>Share</strong> (or pinch out on the preview), then <strong>Save to Files</strong>.</li>
+        <li><strong>Submit the PDF in Canvas:</strong> open the study guide assignment, tap <strong>Start Assignment</strong> (or <strong>Submit Assignment</strong>), upload your PDF, and tap <strong>Submit</strong>.</li>
+      </ol>${inner}</div>`;
   function finishHTML() {
     return `<section class="card" id="p11"><h2>Finish: print your study guide</h2>
-      <p>The study guide is graded on <strong>completion, not accuracy</strong>: try every problem. When you're finished, print it (or save it as a PDF) and turn it in, just like the final.</p>
+      <p>The study guide is graded on <strong>completion, not accuracy</strong>: try every problem. When you're finished, save the whole study guide as a PDF and submit it in Canvas, just like the final.</p>
       <p id="finCount">${finCount()}</p>
       <div id="finMiss" class="fin-miss"></div>
-      <div class="id-row"><label>Student ID <input id="sgId" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriod" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div>
-      <div class="row-actions"><button class="btn" type="button" id="printGuide">🖨️ Print my study guide</button></div>
+      ${submitBox("🖨️ Print my study guide", "your whole study guide", `<div class="id-row"><label>Student ID <input id="sgId" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriod" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div>
+      <div class="row-actions"><button class="btn primary" type="button" id="printGuide">🖨️ Print my study guide</button></div>`)}
       <p>Please ask your teacher if you have any questions.</p>
       <p class="wish">🍀 Best wishes on your final exam!</p></section>`;
   }
