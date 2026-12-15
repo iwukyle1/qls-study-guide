@@ -27,7 +27,16 @@
   <nav class="card day-pick" id="dayPick" aria-label="Pick your day"></nav>
   <section class="card" id="intro">
     <p style="margin-top:0">This study guide follows the final, question by question. <strong>Parts 1–6</strong> review the vocabulary. <strong>Parts 7–9</strong> are practice problems like the final: concept questions, 12 calculation problems and the budget plan, with different numbers. Use the <strong>📐 Formula sheet</strong> button on any problem that needs a formula.</p>
-    <p>Check your answers as you go. On the calculation problems, checking shows you how the answer was found, and <strong>🔄 New numbers</strong> gives you another one to try. Your work saves on this device. Use the <strong>🧮 Calculator</strong> button for a TI-84-style calculator, the same one on the final.</p>
+    <p>Check your answers as you go. On the calculation problems, checking shows you how the answer was found, and <strong>🔄 New numbers</strong> gives you another one to try. Use the <strong>🧮 Calculator</strong> button for a TI-84-style calculator, the same one on the final.</p>
+    <div class="save-box no-print" style="margin:12px 0;padding:12px 16px;border-radius:10px;background:#eff6ff;border:2px solid #2563eb">
+      <p style="margin:0 0 6px"><strong>💾 Where your answers are saved:</strong> every answer saves automatically, but only <strong>in this browser on this device</strong>. Nothing is sent to your teacher. If you switch to a different computer or iPad (or use a private window, or clear your browsing history), your answers won't be there. <strong>Before you switch,</strong> open the box below, tap <strong>📋 Copy my code</strong> and paste the code into an email to yourself. <strong>On the new device,</strong> paste the code into the box and tap <strong>Load my code</strong>. Keep your code private: anyone with it can see your answers.</p>
+      <details id="sgCodeBox"><summary><strong>📋 Copy my code / load my code</strong></summary>
+        <textarea id="sgCode" readonly rows="3" translate="no" style="width:100%;margin-top:8px"></textarea>
+        <div class="actions" style="margin-top:6px"><button id="sgCopy" class="btn" type="button">📋 Copy my code</button> <span id="sgMsg" class="muted small"></span></div>
+        <p class="small" style="margin:12px 0 4px"><strong>On a new device:</strong> paste your code here. This replaces the answers in this browser.</p>
+        <textarea id="sgLoad" rows="3" translate="no" placeholder="Paste your code here" style="width:100%"></textarea>
+        <div class="actions" style="margin-top:6px"><button id="sgLoadBtn" class="btn ghost" type="button">Load my code</button> <span id="sgLoadMsg" class="small"></span></div>
+      </details></div>
     <p><strong>📝 Graded on completion, not accuracy:</strong> try every problem, then print it at the end and turn it in. Please ask your teacher if you have any questions. 🍀 Best wishes on your final exam!</p>
     <div class="next-step" style="margin:16px 0;padding:12px 16px;border-radius:10px;background:#f0fdf4;border:2px solid #16a34a">
       <p style="margin:0 0 6px"><strong>🎓 What's next after QLS?</strong> This is your first-semester final. Keep it up through second semester: pass Transitional Math QLS with a <strong>C or better</strong>, and at Moraine Valley Community College you can go straight into college-credit math:</p>
@@ -55,6 +64,6 @@
 </footer>
 <script src="https://iwukyle1.github.io/qls-final-exam/calc.js?v=3"></script>
 <script src="https://iwukyle1.github.io/qls-final-exam/data.js?v=2"></script>
-<script src="guide.js?v=31"></script>
+<script src="guide.js?v=32"></script>
 </body>
 </html>
