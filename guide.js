@@ -333,7 +333,7 @@
     const nx = $("dayNext");
     if (nx) nx.innerHTML = !D ? `<a class="btn primary" href="#day1">Start Day 1 →</a>`
       : `<div class="day-print"><strong>🖨️ Print today's work</strong> (Day ${D.n} only)<div class="id-row"><label>Student ID <input id="sgIdD" type="text" inputmode="numeric" value="${esc(S.sgId || "")}"></label><label>Period <input id="sgPeriodD" type="text" value="${esc(S.sgPeriod || "")}" size="4"></label></div><button class="btn" type="button" data-printday="${D.n}">🖨️ Print Day ${D.n}</button></div>
-        ${D.n > 1 ? `<a class="btn" href="#day${D.n - 1}">← Day ${D.n - 1}</a>` : `<a class="btn" href="#">← Start here</a>`} ${D.n < 4 ? `<a class="btn primary" href="#day${D.n + 1}">Done for today? Next time: Day ${D.n + 1} →</a>` : ""} <a class="btn ghost" href="#top-of-page" data-top>↑ Back to top</a>`;
+        ${D.n > 1 ? `<a class="btn" href="#day${D.n - 1}">← Day ${D.n - 1}</a>` : `<a class="btn" href="#">← Start here</a>`} ${D.n < 4 ? `<a class="btn primary" href="#day${D.n + 1}">Go to Day ${D.n + 1} →</a>` : ""} <a class="btn ghost" href="#top-of-page" data-top>↑ Back to top</a>`;
     document.title = (D ? `Day ${D.n} · ` : "") + "Multimillionaire Journey Final: Study Guide";
     if (scroll) window.scrollTo({ top: 0 });
   }
